@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>沖繩備忘錄 ・ 8/26–8/29</title>
+<meta name="theme-color" content="#0F3A34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="沖繩備忘錄">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+:root{
+  --paper:#EBF1EE;
+  --card:#FFFFFF;
+  --ink:#12312C;
+  --ink-soft:#4C6560;
+  --line:#D4E0DA;
+  --coral:#E04E2A;
+  --sea:#0F7C7B;
+  --indigo:#1B4B7A;
+  --marigold:#F0A81B;
+  --plum:#7A4A86;
+  --shadow:0 1px 2px rgba(18,49,44,.06),0 8px 24px rgba(18,49,44,.08);
+  --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif TC","Songti TC",serif;
+  --sans:"Hiragino Sans","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%;
+  padding-bottom:calc(32px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+
+.hero{background:var(--ink);color:#EBF1EE;padding:calc(26px + env(safe-area-inset-top)) 0 22px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
+  background:linear-gradient(90deg,var(--coral) 0 25%,var(--marigold) 25% 50%,var(--sea) 50% 75%,var(--indigo) 75% 100%)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#8FB3AB;margin:0 0 6px}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:32px;line-height:1.15;margin:0;letter-spacing:.06em}
+.hero .sub{color:#9DBCB4;font-size:13px;margin:8px 0 18px}
+.board{display:flex;align-items:baseline;gap:10px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 14px}
+.board .num{font-family:var(--mono);font-size:38px;line-height:1;font-weight:600;color:var(--marigold)}
+.board .lab{font-size:13px;color:#B7D0C9}
+.board .lab b{display:block;color:#EBF1EE;font-weight:600;font-size:14px}
+
+.tabs{position:sticky;top:0;z-index:9;background:var(--paper);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;appearance:none;background:none;border:0;font-family:var(--sans);font-size:14px;
+  color:var(--ink-soft);padding:14px 12px 12px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:600;border-bottom-color:var(--coral)}
+.tab:focus-visible{outline:2px solid var(--sea);outline-offset:-4px;border-radius:4px}
+
+main{padding-top:22px}
+.panel[hidden]{display:none}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}
+.sec-head h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:0;letter-spacing:.05em}
+.sec-head span{font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.12em}
+.gap{margin-top:26px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 16px}
+.card-pad{padding:16px 18px}
+
+/* itinerary */
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden}
+.day.today{border-color:var(--coral)}
+.day-head{padding:16px 18px 12px;border-bottom:1px dashed var(--line);position:relative}
+.day-head .d{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--coral)}
+.day-head h3{font-family:var(--serif);font-size:20px;margin:2px 0 0;font-weight:600;letter-spacing:.04em}
+.day-head .theme{font-size:13px;color:var(--ink-soft);margin-top:2px}
+.badge{position:absolute;right:16px;top:16px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;
+  background:var(--coral);color:#fff;border-radius:20px;padding:3px 9px}
+.stops{list-style:none;margin:0;padding:6px 18px 16px}
+.stop{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid #F0F4F2}
+.stop:last-child{border-bottom:0}
+.stop time{font-family:var(--mono);font-size:12px;color:var(--sea);flex:0 0 46px;padding-top:3px}
+.stop .t{font-weight:600;font-size:15px}
+.stop .n{font-size:13.5px;color:var(--ink-soft);margin-top:2px}
+.stop .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-top:6px;color:var(--ink-soft)}
+
+/* boarding pass */
+.pass{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 16px;position:relative;overflow:hidden}
+.pass-top{padding:16px 18px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.pass-air{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--ink-soft)}
+.pass-no{font-family:var(--serif);font-size:22px;font-weight:600;letter-spacing:.08em;margin-top:2px}
+.pass-dir{font-family:var(--mono);font-size:10px;letter-spacing:.18em;border-radius:20px;padding:4px 10px;color:#fff;white-space:nowrap}
+.dir-out{background:var(--indigo)}
+.dir-back{background:var(--sea)}
+.route{display:flex;align-items:center;gap:12px;padding:2px 18px 16px}
+.port{flex:1}
+.port .code{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:.06em}
+.port .place{font-size:12px;color:var(--ink-soft)}
+.port .time{font-family:var(--mono);font-size:15px;color:var(--coral);margin-top:4px}
+.port.right{text-align:right}
+.arrow{flex:0 0 34px;text-align:center;color:var(--line);font-size:20px;line-height:1}
+.perf{border-top:2px dashed var(--line);position:relative;padding:12px 18px;display:flex;flex-wrap:wrap;gap:16px}
+.perf:before,.perf:after{content:"";position:absolute;top:-11px;width:20px;height:20px;background:var(--paper);border-radius:50%}
+.perf:before{left:-11px}
+.perf:after{right:-11px}
+.cell .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--ink-soft)}
+.cell .v{font-size:14px;font-weight:600}
+
+.info h3{font-family:var(--serif);font-size:18px;margin:0 0 4px;font-weight:600;letter-spacing:.04em}
+.info .meta{font-size:13.5px;color:var(--ink-soft);margin:0}
+.info ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--ink-soft)}
+.info li{margin:5px 0}
+
+/* transport */
+.route-card{border-left:4px solid var(--sea)}
+.route-card.air{border-left-color:var(--indigo)}
+.route-card.bus{border-left-color:var(--marigold)}
+.route-card.taxi{border-left-color:var(--coral)}
+.route-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.route-head h3{font-family:var(--serif);font-size:17px;margin:0;font-weight:600}
+.route-head .est{font-family:var(--mono);font-size:12px;color:var(--ink-soft);white-space:nowrap}
+.opts{list-style:none;margin:10px 0 0;padding:0}
+.opts li{display:flex;gap:10px;padding:8px 0;border-top:1px solid #F0F4F2;font-size:14px}
+.opts li .way{flex:0 0 76px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--sea);padding-top:3px}
+.opts li .dsc{flex:1}
+.opts li .dsc b{font-weight:600}
+.opts li .dsc small{display:block;color:var(--ink-soft);font-size:12.5px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #F0F4F2}
+.links a{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;text-decoration:none;
+  color:var(--indigo);border:1px solid var(--line);border-radius:20px;padding:7px 13px;background:#FBFDFC}
+.links a:after{content:"↗";font-size:11px;color:var(--ink-soft)}
+.links a:active{background:#F2F6F4}
+.links a:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+
+/* forms */
+.field{margin:0 0 12px}
+.field label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-soft);margin-bottom:5px}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;font-family:var(--sans);font-size:15px;color:var(--ink);background:#FBFDFC;
+  border:1px solid var(--line);border-radius:10px;padding:11px 12px;appearance:none;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--sea);outline-offset:-1px;background:#fff}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+.row2{display:flex;gap:10px}
+.row2 .field{flex:1}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+  font-family:var(--sans);font-size:13px;border-radius:20px;padding:9px 16px;cursor:pointer}
+.btn:active{background:#F2F6F4}
+.btn:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+.btn.warn{color:var(--coral);border-color:#F3C9BC}
+.btn.solid{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600;padding:11px 20px}
+.btn.wide{width:100%;text-align:center}
+.saved{font-family:var(--mono);font-size:11px;color:var(--sea);letter-spacing:.1em;height:16px;margin:6px 0 0}
+.note{font-size:12.5px;color:var(--ink-soft);margin:0}
+
+/* privacy banner */
+.warnbox{background:#FFF6F2;border:1px solid #F3C9BC;border-radius:12px;padding:12px 14px;margin:0 0 16px;
+  font-size:13px;color:#8A3A20;line-height:1.6}
+.warnbox b{display:block;font-size:13px;margin-bottom:2px}
+
+/* expenses */
+.total{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 18px}
+.total .big{font-family:var(--mono);font-size:32px;font-weight:600;line-height:1.1}
+.total .big small{font-size:14px;color:var(--ink-soft);margin-left:4px}
+.total .twd{font-family:var(--mono);font-size:14px;color:var(--ink-soft)}
+.total .right{text-align:right}
+.catbars{padding:2px 18px 16px;border-top:1px dashed var(--line)}
+.catrow{display:flex;align-items:center;gap:10px;margin:9px 0}
+.catrow .nm{flex:0 0 60px;font-size:13px}
+.catrow .track{flex:1;height:7px;background:#E4EBE8;border-radius:20px;overflow:hidden}
+.catrow .track i{display:block;height:100%;border-radius:20px;transition:width .3s ease}
+.catrow .amt{font-family:var(--mono);font-size:12px;color:var(--ink-soft);flex:0 0 74px;text-align:right}
+.exp-day{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-soft);margin:18px 0 6px}
+.exp{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:11px 14px;margin:0 0 8px}
+.exp .dot{flex:0 0 8px;height:8px;border-radius:50%}
+.exp .who{flex:1;min-width:0}
+.exp .who b{display:block;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exp .who small{color:var(--ink-soft);font-size:12px}
+.exp .yen{font-family:var(--mono);font-size:15px;white-space:nowrap}
+.exp .del{appearance:none;border:0;background:none;color:#B4C4BF;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.exp .del:focus-visible{outline:2px solid var(--coral);border-radius:4px}
+.empty{color:var(--ink-soft);font-size:14px;text-align:center;padding:22px 0}
+
+/* documents */
+.docgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.doc .thumb{width:100%;height:118px;background:#F2F6F4;display:block;object-fit:cover;border:0;padding:0;cursor:pointer}
+.doc .filethumb{width:100%;height:118px;background:#F2F6F4;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;color:var(--ink-soft);cursor:pointer;border:0}
+.doc .meta{padding:9px 11px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.doc .meta b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc .meta button{appearance:none;border:0;background:none;color:#B4C4BF;font-size:18px;cursor:pointer;padding:0}
+.viewer{position:fixed;inset:0;background:rgba(10,26,24,.94);z-index:50;display:flex;flex-direction:column;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.viewer[hidden]{display:none}
+.viewer img{flex:1;min-height:0;object-fit:contain;width:100%}
+.viewer .bar{display:flex;justify-content:space-between;align-items:center;color:#EBF1EE;margin-bottom:10px}
+.viewer .bar span{font-size:14px}
+.viewer .bar button{appearance:none;background:none;border:1px solid rgba(255,255,255,.3);color:#EBF1EE;
+  border-radius:20px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:var(--sans)}
+
+/* checklist */
+.prog{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow);padding:14px 18px;margin:0 0 16px}
+.bar{flex:1;height:8px;background:#E4EBE8;border-radius:20px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sea);border-radius:20px;transition:width .3s ease}
+.prog .cnt{font-family:var(--mono);font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.group{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden}
+.group h3{font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.04em;margin:0;padding:14px 18px 10px;border-bottom:1px dashed var(--line)}
+.group h3 em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.1em;margin-left:8px}
+.items{list-style:none;margin:0;padding:4px 0 8px}
+.item{display:flex;align-items:flex-start;gap:12px;padding:10px 18px;cursor:pointer}
+.item input{appearance:none;-webkit-appearance:none;flex:0 0 20px;height:20px;margin:3px 0 0;
+  border:1.5px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.item input:checked{background:var(--sea);border-color:var(--sea)}
+.item input:checked:after{content:"";display:block;width:5px;height:10px;margin:2px auto 0;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.item input:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.item span{font-size:15px;flex:1}
+.item.done span{color:#9BAFAA;text-decoration:line-through}
+.item .hint{display:block;font-size:12.5px;color:var(--ink-soft);text-decoration:none;margin-top:1px}
+.item.done .hint{color:#B4C4BF}
+.reset-row{display:flex;align-items:center;gap:12px;margin:4px 0 8px}
+.reset-row p{margin:0;font-size:13px;color:var(--ink-soft)}
+footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">OKINAWA ・ 4 DAYS 3 NIGHTS</p>
+    <h1>沖繩備忘錄</h1>
+    <p class="sub">2026 / 08 / 26 – 08 / 29 ・ 那霸 ・ 豐見城 ・ 北谷</p>
+    <div class="board">
+      <span class="num" id="cdNum">--</span>
+      <span class="lab" id="cdLab">計算中<b>MM922 09:35 桃園 T1</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap">
+    <button class="tab" id="tab-plan" role="tab" aria-selected="true" aria-controls="panel-plan">行程</button>
+    <button class="tab" id="tab-book" role="tab" aria-selected="false" aria-controls="panel-book">航班住宿</button>
+    <button class="tab" id="tab-move" role="tab" aria-selected="false" aria-controls="panel-move">交通</button>
+    <button class="tab" id="tab-cost" role="tab" aria-selected="false" aria-controls="panel-cost">花費</button>
+    <button class="tab" id="tab-docs" role="tab" aria-selected="false" aria-controls="panel-docs">證件</button>
+    <button class="tab" id="tab-list" role="tab" aria-selected="false" aria-controls="panel-list">備忘</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- 行程 -->
+  <section class="panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <div class="sec-head"><h2>四天三夜</h2><span>ITINERARY</span></div>
+    <div id="days"></div>
+  </section>
+
+  <!-- 航班住宿 -->
+  <section class="panel" id="panel-book" role="tabpanel" aria-labelledby="tab-book" hidden>
+    <div class="sec-head"><h2>航班</h2><span>PEACH AVIATION</span></div>
+
+    <article class="pass">
+      <div class="pass-top">
+        <div><div class="pass-air">樂桃航空 PEACH</div><div class="pass-no">MM922</div></div>
+        <span class="pass-dir dir-out">去程 OUTBOUND</span>
+      </div>
+      <div class="route">
+        <div class="port"><div class="code">TPE</div><div class="place">台北桃園 T1</div><div class="time">09:35</div></div>
+        <div class="arrow">→</div>
+        <div class="port right"><div class="code">OKA</div><div class="place">那霸機場 國際線</div><div class="time">12:20</div></div>
+      </div>
+      <div class="perf">
+        <div class="cell"><div class="k">DATE</div><div class="v">8/26 (三)</div></div>
+        <div class="cell"><div class="k">CHECK-IN</div><div class="v">建議 07:30 到航廈</div></div>
+        <div class="cell"><div class="k">CABIN BAG</div><div class="v">手提 7kg 上限</div></div>
+      </div>
+    </article>
+
+    <article class="pass">
+      <div class="pass-top">
+        <div><div class="pass-air">樂桃航空 PEACH</div><div class="pass-no">MM927</div></div>
+        <span class="pass-dir dir-back">回程 RETURN</span>
+      </div>
+      <div class="route">
+        <div class="port"><div class="code">OKA</div><div class="place">那霸機場 國際線</div><div class="time">13:15</div></div>
+        <div class="arrow">→</div>
+        <div class="port right"><div class="code">TPE</div><div class="place">台北桃園 T1</div><div class="time">13:50</div></div>
+      </div>
+      <div class="perf">
+        <div class="cell"><div class="k">DATE</div><div class="v">8/29 (六)</div></div>
+        <div class="cell"><div class="k">CHECK-IN</div><div class="v">建議 10:45 到機場</div></div>
+        <div class="cell"><div class="k">DUTY FREE</div><div class="v">登機前 1 小時採買</div></div>
+      </div>
+    </article>
+
+    <div class="sec-head gap"><h2>住宿</h2><span>3 NIGHTS</span></div>
+    <div class="card card-pad info">
+      <h3>ホテルグランビューガーデン沖縄</h3>
+      <p class="meta">沖繩格蘭維花園飯店 ・ Hotel Gran View Garden Okinawa</p>
+      <p class="meta">海景雙床房 ・ 8/26 入住 – 8/29 退房</p>
+      <ul>
+        <li>離那霸機場車程很近，第一天可先寄放行李再出發購物</li>
+        <li>入住時間、早餐時段：出發前再對一次訂房確認信</li>
+        <li>退房日 10:00 出發前往機場，行李先在大廳集中打包</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 交通 -->
+  <section class="panel" id="panel-move" role="tabpanel" aria-labelledby="tab-move" hidden>
+    <div class="sec-head"><h2>交通資訊</h2><span>GETTING AROUND</span></div>
+    <p class="note" style="margin-bottom:14px">時間與車資為概估，出發前用 Google Maps 或 NAVITIME 再對一次班次；沖繩公車班距長，末班時間先記下來。</p>
+    <div id="routes"></div>
+
+    <div class="sec-head gap"><h2>常用資訊</h2><span>QUICK REF</span></div>
+    <div class="card card-pad">
+      <div class="field">
+        <label>飯店日文地址（給計程車司機看）</label>
+        <textarea id="addrJa" style="min-height:92px" placeholder="從訂房確認信補上日文地址與電話"></textarea>
+      </div>
+      <button class="btn" id="copyAddr" type="button">複製地址</button>
+      <p class="saved" id="addrSaved"></p>
+    </div>
+    <div class="card card-pad info">
+      <h3>交通小抄</h3>
+      <ul>
+        <li>OKICA 為沖繩在地交通卡；日本全國卡（Suica、ICOCA）在沖繩公車與單軌多半不通用，抓好零錢</li>
+        <li>公車採後門上車抽整理券、前門下車付現，車資看車頭螢幕對號碼</li>
+        <li>單軌電車 Yui Rail：那霸機場站到縣廳前、國際通一帶最方便</li>
+        <li>叫車可用 GO 或 DiDi App，觀光旺季路邊招車不一定叫得到</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 花費 -->
+  <section class="panel" id="panel-cost" role="tabpanel" aria-labelledby="tab-cost" hidden>
+    <div class="sec-head"><h2>花費統計</h2><span>EXPENSES</span></div>
+
+    <div class="card">
+      <div class="total">
+        <div>
+          <div class="big" id="sumJpy">¥0</div>
+          <div class="twd" id="sumTwd">約 NT$0</div>
+        </div>
+        <div class="right">
+          <div class="twd" id="budgetLeft">未設預算</div>
+          <div class="twd" id="cntLabel">0 筆</div>
+        </div>
+      </div>
+      <div class="catbars" id="catbars"></div>
+    </div>
+
+    <div class="card card-pad">
+      <div class="row2">
+        <div class="field"><label>金額 JPY</label><input type="number" id="expAmt" inputmode="numeric" placeholder="1200"></div>
+        <div class="field"><label>類別</label>
+          <select id="expCat">
+            <option value="餐飲">餐飲</option>
+            <option value="購物">購物</option>
+            <option value="交通">交通</option>
+            <option value="門票">門票</option>
+            <option value="住宿">住宿</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>說明</label><input type="text" id="expNote" placeholder="例：iias 豐崎 午餐"></div>
+      <div class="field"><label>日期</label><input type="date" id="expDate"></div>
+      <button class="btn solid wide" id="expAdd" type="button">記一筆</button>
+    </div>
+
+    <div class="card card-pad">
+      <div class="row2">
+        <div class="field"><label>匯率 1 JPY = ? TWD</label><input type="number" id="rate" step="0.001" inputmode="decimal"></div>
+        <div class="field"><label>預算 JPY（可留空）</label><input type="number" id="budget" inputmode="numeric" placeholder="80000"></div>
+      </div>
+      <p class="note">匯率與預算存在本機，隨時可改。</p>
+    </div>
+
+    <div id="expList"></div>
+  </section>
+
+  <!-- 證件 -->
+  <section class="panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
+    <div class="sec-head"><h2>證件與文件</h2><span>DOCUMENTS</span></div>
+    <div class="warnbox">
+      <b>只存在這台裝置</b>
+      照片與資料存在瀏覽器本機，不會上傳到任何伺服器；清除瀏覽資料或換手機就會消失。護照頁建議另外印一份紙本放行李。手機請開啟鎖定密碼。
+    </div>
+
+    <div class="card card-pad">
+      <div class="field">
+        <label>文件類型</label>
+        <select id="docType">
+          <option value="護照">護照</option>
+          <option value="入境 QR">入境 QR（Visit Japan Web）</option>
+          <option value="登機證">機票 / 登機證</option>
+          <option value="訂房確認">訂房確認</option>
+          <option value="保險">保險</option>
+          <option value="門票">門票</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>選擇照片或截圖</label>
+        <input type="file" id="docFile" accept="image/*" style="font-size:14px;border:0;padding:0;background:none">
+      </div>
+      <p class="note" id="docMsg">圖片會自動壓縮後存進本機資料庫。</p>
+    </div>
+
+    <div id="docGrid" class="docgrid"></div>
+    <p class="empty" id="docEmpty">還沒有存任何文件。</p>
+
+    <div class="sec-head gap"><h2>重要號碼</h2><span>KEY NUMBERS</span></div>
+    <div class="card card-pad">
+      <div class="field"><label>護照號碼</label><input type="text" id="idPass" placeholder="填全碼或末四碼皆可"></div>
+      <div class="row2">
+        <div class="field"><label>護照效期</label><input type="text" id="idExp" placeholder="YYYY/MM/DD"></div>
+        <div class="field"><label>保單號碼</label><input type="text" id="idIns" placeholder="旅平險"></div>
+      </div>
+      <div class="field"><label>緊急聯絡人</label><input type="text" id="idSos" placeholder="姓名與電話"></div>
+      <div class="field"><label>其他（訂房編號、信用卡掛失電話…）</label><textarea id="idMisc" style="min-height:90px"></textarea></div>
+      <p class="saved" id="idSaved"></p>
+    </div>
+    <div class="card card-pad info">
+      <h3>在沖繩遇到狀況</h3>
+      <ul>
+        <li>報警 110 ・ 救護與消防 119</li>
+        <li>護照遺失：先向當地警局報案取得證明，再聯繫台北駐日經濟文化代表處那霸分處</li>
+        <li>外交部旅外國人急難救助專線（自國外撥）：+886-800-085-095</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 備忘 -->
+  <section class="panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+    <div class="sec-head"><h2>出國備忘</h2><span>CHECKLIST</span></div>
+    <div class="prog">
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="cnt" id="progCnt">0 / 0</span>
+    </div>
+    <div id="groups"></div>
+    <div class="reset-row">
+      <p>清單只存在這台裝置上。</p>
+      <button class="btn" id="resetBtn" type="button">全部重設</button>
+    </div>
+
+    <div class="sec-head gap"><h2>隨手記</h2><span>NOTES</span></div>
+    <textarea id="notes" placeholder="訂房編號、接駁時間、想買的東西、朋友託買清單…"></textarea>
+    <p class="saved" id="notesSaved"></p>
+  </section>
+
+  <footer>沖繩備忘錄 ・ 離線可用 ・ 資料留在本機</footer>
+</main>
+
+<div class="viewer" id="viewer" hidden>
+  <div class="bar">
+    <span id="viewerTitle"></span>
+    <button type="button" id="viewerClose">關閉</button>
+  </div>
+  <img id="viewerImg" alt="">
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= storage ================= */
+  var Store = (function(){
+    var mem = {}, ok = false;
+    try { window.localStorage.setItem("__t","1"); window.localStorage.removeItem("__t"); ok = true; }
+    catch(e){ ok = false; }
+    return {
+      get: function(k){ try { return ok ? window.localStorage.getItem(k) : (mem[k] || null); } catch(e){ return mem[k] || null; } },
+      set: function(k,v){ try { if(ok){ window.localStorage.setItem(k,v); } else { mem[k]=v; } } catch(e){ mem[k]=v; } },
+      del: function(k){ try { if(ok){ window.localStorage.removeItem(k); } else { delete mem[k]; } } catch(e){ delete mem[k]; } }
+    };
+  })();
+  var K = {
+    list:"oki2026.checklist", note:"oki2026.notes", exp:"oki2026.expenses",
+    rate:"oki2026.rate", budget:"oki2026.budget", ids:"oki2026.ids", addr:"oki2026.addrja"
+  };
+  function getJSON(k, dflt){
+    var raw = Store.get(k);
+    if(!raw){ return dflt; }
+    try { var v = JSON.parse(raw); return v === null ? dflt : v; } catch(e){ return dflt; }
+  }
+  function setJSON(k, v){ Store.set(k, JSON.stringify(v)); }
+
+  /* IndexedDB for document images, with localStorage fallback */
+  var Docs = (function(){
+    var db = null, tried = false, usable = true;
+    function open(cb){
+      if(db){ cb(db); return; }
+      if(tried && !db){ cb(null); return; }
+      tried = true;
+      try {
+        if(!window.indexedDB){ cb(null); return; }
+        var req = window.indexedDB.open("oki2026docs", 1);
+        req.onupgradeneeded = function(e){
+          var d = e.target.result;
+          if(!d.objectStoreNames.contains("docs")){ d.createObjectStore("docs", { keyPath:"id" }); }
+        };
+        req.onsuccess = function(e){ db = e.target.result; cb(db); };
+        req.onerror = function(){ cb(null); };
+      } catch(err){ cb(null); }
+    }
+    function fbList(){ return getJSON("oki2026.docs", []); }
+    function fbSave(a){
+      try { setJSON("oki2026.docs", a); return true; }
+      catch(e){ usable = false; return false; }
+    }
+    return {
+      list: function(cb){
+        open(function(d){
+          if(!d){ cb(fbList()); return; }
+          try {
+            var out = [], tx = d.transaction("docs","readonly"), st = tx.objectStore("docs");
+            var cur = st.openCursor();
+            cur.onsuccess = function(e){
+              var c = e.target.result;
+              if(c){ out.push(c.value); c.continue(); } else { out.sort(function(a,b){ return a.at - b.at; }); cb(out); }
+            };
+            cur.onerror = function(){ cb(fbList()); };
+          } catch(err){ cb(fbList()); }
+        });
+      },
+      put: function(rec, cb){
+        open(function(d){
+          if(!d){ var a = fbList(); a.push(rec); cb(fbSave(a)); return; }
+          try {
+            var tx = d.transaction("docs","readwrite");
+            tx.objectStore("docs").put(rec);
+            tx.oncomplete = function(){ cb(true); };
+            tx.onerror = function(){ cb(false); };
+          } catch(err){ cb(false); }
+        });
+      },
+      del: function(id, cb){
+        open(function(d){
+          if(!d){
+            var a = fbList(), i, out = [];
+            for(i=0;i<a.length;i++){ if(a[i].id !== id){ out.push(a[i]); } }
+            cb(fbSave(out)); return;
+          }
+          try {
+            var tx = d.transaction("docs","readwrite");
+            tx.objectStore("docs")["delete"](id);
+            tx.oncomplete = function(){ cb(true); };
+            tx.onerror = function(){ cb(false); };
+          } catch(err){ cb(false); }
+        });
+      },
+      healthy: function(){ return usable; }
+    };
+  })();
+
+  /* ================= data ================= */
+  var DAYS = [
+    { date:"2026-08-26", label:"8 / 26", week:"週三", title:"抵達沖繩・南部商場", theme:"落地就開逛，第一天輕鬆為主", stops:[
+      { time:"09:35", t:"MM922 桃園 T1 起飛", n:"建議 07:30 抵達航廈，手提行李 7kg 內", tag:"FLIGHT" },
+      { time:"12:20", t:"抵達那霸機場", n:"出關後前往飯店，入住或先寄放行李" },
+      { time:"14:00", t:"iias 沖繩豐崎 或 ASHIBINAA Outlet", n:"兩個都在南部、離飯店近，體力好可以連逛", tag:"SHOPPING" },
+      { time:"18:00", t:"商場內或周邊晚餐", n:"回飯店休息，房間看海景" }
+    ]},
+    { date:"2026-08-27", label:"8 / 27", week:"週四", title:"DMM 水族館・瀨長島夕陽", theme:"上午室內、下午海邊，避開正午高溫", stops:[
+      { time:"09:00", t:"DMM かりゆし水族館", n:"就在 iias 豐崎旁，逛到中午", tag:"TICKET" },
+      { time:"13:00", t:"瀨長島 Umikaji Terrace", n:"TK02 ウミカジライナー（機場國內線 6 號乘車處，¥250）或計程車", tag:"TK02" },
+      { time:"16:00", t:"海景露台餐廳", n:"下午茶或晚餐，等瀨長島夕陽", tag:"SUNSET" },
+      { time:"19:30", t:"搭車返回飯店", n:"先確認末班公車時間，太晚就叫車" }
+    ]},
+    { date:"2026-08-28", label:"8 / 28", week:"週五", title:"海邊散步・美國村", theme:"上午在飯店附近海邊，下午北上北谷", stops:[
+      { time:"09:30", t:"飯店附近沙灘散步", n:"慢慢走、拍照，回飯店沖洗後吃午餐", tag:"BEACH" },
+      { time:"13:00", t:"美國村", n:"美式異國街區，傍晚走海濱步道" },
+      { time:"19:00", t:"美國村晚餐與夜景", n:"入夜後霓虹燈與摩天輪" },
+      { time:"21:00", t:"搭車返回飯店", n:"整理戰利品，分裝託運與手提" }
+    ]},
+    { date:"2026-08-29", label:"8 / 29", week:"週六", title:"最後採買・賦歸", theme:"上午退房，機場買伴手禮", stops:[
+      { time:"08:30", t:"飯店早餐與整理行李", n:"確認充電器、行動電源都在手提行李" },
+      { time:"10:00", t:"退房前往那霸機場", n:"車程很近，抓 30 分鐘內" },
+      { time:"11:00", t:"國際線免稅店採買", n:"液體類記得放託運或密封袋", tag:"DUTY FREE" },
+      { time:"13:15", t:"MM927 返回桃園 T1", n:"13:50 抵達台北", tag:"FLIGHT" }
+    ]}
+  ];
+
+  var ROUTES = [
+    { cls:"air", title:"那霸機場 → 飯店", est:"約 15–25 分", opts:[
+      { way:"TAXI", b:"最省事，行李多首選", s:"概估 ¥1,500–2,500，出關後往計程車招呼站" },
+      { way:"SHUTTLE", b:"飯店接駁車", s:"是否需預約、發車時段，入住前先問飯店" }
+    ], links:[
+      { t:"那霸機場交通指南", u:"https://www.naha-airport.co.jp/en/access/bus/" }
+    ]},
+    { cls:"bus", title:"iias 豐崎 / ASHIBINAA", est:"約 15–25 分", opts:[
+      { way:"TK02", b:"ウミカジライナー（東京バス）有停這兩站", s:"注意去程與回那霸方向的停靠順序不同" },
+      { way:"TAXI", b:"兩處都在豐見城與豐崎一帶", s:"概估 ¥1,000–1,800" }
+    ], links:[
+      { t:"TK02 路線與時刻表（官方）", u:"https://www.tokyobus.jp/okinawa/one-city-bus01/" }
+    ]},
+    { cls:"bus", title:"瀨長島 Umikaji Terrace（TK02）", est:"約 20 分", opts:[
+      { way:"TK02", b:"ウミカジライナー，東京バス營運", s:"那霸機場國內線 6 號乘車處（2026/1/9 起由 1 號改為 6 號），大人 ¥250、小孩 ¥130" },
+      { way:"付費", b:"中門上車抽整理券、下車投現", s:"部分車輛可用感應式信用卡；另有 1 日 ¥1,000 乘車券" },
+      { way:"TAXI", b:"看完夕陽人潮多，回程建議叫車", s:"概估 ¥1,500–2,000 到飯店" }
+    ], links:[
+      { t:"TK02 時刻表（東京バス官方）", u:"https://www.tokyobus.jp/okinawa/one-city-bus01/" },
+      { t:"TK02 停靠順序整理", u:"https://www.kotsu-okinawa.org/time/95_189_tk/down1.html" },
+      { t:"瀨長島官方交通頁", u:"https://www.umikajiterrace.com/accessguide/" }
+    ]},
+    { cls:"bus", title:"飯店附近沙灘散步", est:"步行", opts:[
+      { way:"WALK", b:"出飯店往海邊方向，早上人少", s:"問櫃檯最近的散步路線與有無淋浴間" },
+      { way:"NOTE", b:"防曬、帽子、水", s:"9 點後日照就很強，走完回飯店沖洗再吃午餐" }
+    ]},
+    { cls:"taxi", title:"那霸巴士總站 → 桑江（美國村）", est:"約 50–70 分", opts:[
+      { way:"20 / 120", b:"名護西線・名護西空港線", s:"在「桑江」或「美浜アメリカンビレッジ入口」下車，概估 ¥800–1,100" },
+      { way:"28 / 29", b:"讀谷線，也會經過北谷一帶", s:"班次與停靠站不同，出發前先確認要搭哪一班" },
+      { way:"TAXI", b:"逛到晚上建議直接叫車回飯店", s:"概估 ¥5,000–7,000，先確認 App 叫得到車" }
+    ], links:[
+      { t:"美浜アメリカンビレッジ入口 全路線時刻表", u:"https://www.navitime.co.jp/bus/diagram/direction/00281675/" },
+      { t:"20/120 往那霸方向時刻表（回程用）", u:"https://www.navitime.co.jp/diagram/bus/00281675/00052844/0/" },
+      { t:"那霸空港 → 美浜 時刻表", u:"https://www.navitime.co.jp/bus/diagram/timelist?departure=00082391&arrival=00281675&line=00052844" }
+    ]},
+    { cls:"air", title:"飯店 → 那霸機場（回程）", est:"約 15–25 分", opts:[
+      { way:"TAXI", b:"10:00 出發，11:00 前到國際線", s:"退房前請櫃檯協助叫車" },
+      { way:"BUFFER", b:"國際線報到與安檢", s:"樂桃國際線建議起飛前 2 小時到，13:15 起飛抓 11:15 前" }
+    ]}
+  ];
+
+  var GROUPS = [
+    { g:"出發前準備", en:"BEFORE", items:[
+      { t:"護照效期確認", h:"距離回國日至少還有 6 個月" },
+      { t:"填好 Visit Japan Web", h:"入境審查與海關 QR Code，截圖存到證件頁" },
+      { t:"樂桃線上報到與劃位", h:"確認託運行李額度是否已加購" },
+      { t:"日幣現金換好", h:"沖繩小店與公車有些只收現金" },
+      { t:"網路方案", h:"eSIM 或漫遊，出發前先裝好設定檔" },
+      { t:"旅遊平安險", h:"8 月是颱風季，含班機延誤較安心" },
+      { t:"訂房確認信截圖", h:"日文地址一併貼到交通頁" },
+      { t:"景點門票", h:"DMM 水族館線上票通常較便宜" }
+    ]},
+    { g:"手提行李", en:"CARRY-ON", items:[
+      { t:"護照與登機 QR", h:"" },
+      { t:"信用卡與日幣現金", h:"" },
+      { t:"行動電源", h:"只能手提，絕對不可託運" },
+      { t:"充電線與轉接頭", h:"日本插座與台灣相同，110V 兩腳" },
+      { t:"常備藥品", h:"暈車、腸胃、退燒、OK 繃" },
+      { t:"薄外套", h:"機上與商場冷氣很強" },
+      { t:"防曬與帽子", h:"瀨長島與海濱步道幾乎沒遮蔽" }
+    ]},
+    { g:"託運行李", en:"CHECKED", items:[
+      { t:"四天衣物", h:"8 月體感悶熱，多帶一套替換" },
+      { t:"泳衣或海灘拖鞋", h:"美國村海灘會用到" },
+      { t:"盥洗用品", h:"液體 100ml 以上一律託運" },
+      { t:"摺疊傘或輕便雨衣", h:"午後雷陣雨常見" },
+      { t:"摺疊購物袋", h:"回程裝戰利品用" }
+    ]},
+    { g:"沖繩 8 月提醒", en:"ON SITE", items:[
+      { t:"每天看颱風動態", h:"樂桃異動通知會寄到訂位信箱" },
+      { t:"補水與防中暑", h:"正午盡量安排在室內商場" },
+      { t:"公車班距長", h:"每段移動前先查下一班時間" },
+      { t:"隨手記帳", h:"花費頁記一筆，回國不用對帳單" }
+    ]},
+    { g:"回國前", en:"RETURN", items:[
+      { t:"免稅單據收好", h:"購物免稅商品保持密封" },
+      { t:"行李秤重", h:"回程託運額度與去程一樣" },
+      { t:"台灣入境限額", h:"菸酒與行動電源規定再確認一次" },
+      { t:"飯店房間最後巡一遍", h:"插座、保險箱、浴室" }
+    ]}
+  ];
+
+  var CATS = [
+    { n:"餐飲", c:"#E04E2A" }, { n:"購物", c:"#1B4B7A" }, { n:"交通", c:"#0F7C7B" },
+    { n:"門票", c:"#F0A81B" }, { n:"住宿", c:"#7A4A86" }, { n:"其他", c:"#6B7F7A" }
+  ];
+  function catColor(n){
+    var i; for(i=0;i<CATS.length;i++){ if(CATS[i].n === n){ return CATS[i].c; } }
+    return "#6B7F7A";
+  }
+
+  /* ================= helpers ================= */
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if(cls){ n.className = cls; }
+    if(txt !== undefined && txt !== null){ n.appendChild(document.createTextNode(txt)); }
+    return n;
+  }
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return (n<10?"0":"") + n; }
+  function todayStr(){ var d = new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function money(n){
+    var s = String(Math.round(n)), out = "", i, c = 0;
+    for(i=s.length-1;i>=0;i--){ out = s.charAt(i) + out; c++; if(c%3===0 && i>0){ out = "," + out; } }
+    return out;
+  }
+  function flash(node, msg){
+    node.textContent = msg;
+    setTimeout(function(){ node.textContent = ""; }, 1800);
+  }
+  function bindSave(input, key, flagNode){
+    var v = Store.get(key);
+    if(v !== null){ input.value = v; }
+    var timer = null;
+    input.addEventListener("input", function(){
+      if(timer){ clearTimeout(timer); }
+      timer = setTimeout(function(){
+        Store.set(key, input.value);
+        if(flagNode){ flash(flagNode, "已儲存"); }
+      }, 400);
+    }, false);
+  }
+
+  /* ================= countdown ================= */
+  function renderCountdown(){
+    var today = todayStr(), start = "2026-08-26", end = "2026-08-29", msDay = 86400000;
+    var diff = Math.round((new Date(start+"T00:00:00") - new Date(today+"T00:00:00")) / msDay);
+    var num, lab, sub;
+    if(diff > 0){ num = String(diff); lab = "天後出發"; sub = "MM922 09:35 桃園 T1"; }
+    else if(today >= start && today <= end){
+      var n = Math.round((new Date(today+"T00:00:00") - new Date(start+"T00:00:00")) / msDay) + 1;
+      num = "DAY " + n; lab = "旅程進行中"; sub = "沖繩・第 " + n + " 天";
+    } else { num = "0"; lab = "旅程已結束"; sub = "歡迎回家"; }
+    $("cdNum").textContent = num;
+    $("cdLab").textContent = lab;
+    $("cdLab").appendChild(el("b", null, sub));
+  }
+
+  /* ================= itinerary ================= */
+  function renderDays(){
+    var host = $("days"), today = todayStr(), i, j;
+    for(i=0;i<DAYS.length;i++){
+      var d = DAYS[i];
+      var card = el("article", "day" + (d.date === today ? " today" : ""));
+      var head = el("div","day-head");
+      head.appendChild(el("div","d", d.label + " ・ " + d.week));
+      head.appendChild(el("h3", null, d.title));
+      head.appendChild(el("div","theme", d.theme));
+      if(d.date === today){ head.appendChild(el("span","badge","TODAY")); }
+      card.appendChild(head);
+      var ul = el("ul","stops");
+      for(j=0;j<d.stops.length;j++){
+        var s = d.stops[j];
+        var li = el("li","stop");
+        var tm = document.createElement("time");
+        tm.textContent = s.time;
+        li.appendChild(tm);
+        var box = el("div");
+        box.appendChild(el("div","t", s.t));
+        if(s.n){ box.appendChild(el("div","n", s.n)); }
+        if(s.tag){ box.appendChild(el("span","tag", s.tag)); }
+        li.appendChild(box);
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      host.appendChild(card);
+    }
+  }
+
+  /* ================= transport ================= */
+  function renderRoutes(){
+    var host = $("routes"), i, j;
+    for(i=0;i<ROUTES.length;i++){
+      var r = ROUTES[i];
+      var card = el("article","card card-pad route-card " + r.cls);
+      var head = el("div","route-head");
+      head.appendChild(el("h3", null, r.title));
+      head.appendChild(el("span","est", r.est));
+      card.appendChild(head);
+      var ul = el("ul","opts");
+      for(j=0;j<r.opts.length;j++){
+        var o = r.opts[j];
+        var li = document.createElement("li");
+        li.appendChild(el("span","way", o.way));
+        var dsc = el("div","dsc");
+        dsc.appendChild(el("b", null, o.b));
+        dsc.appendChild(el("small", null, o.s));
+        li.appendChild(dsc);
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      if(r.links && r.links.length){
+        var lk = el("div","links"), m;
+        for(m=0;m<r.links.length;m++){
+          var a = document.createElement("a");
+          a.href = r.links[m].u;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.appendChild(document.createTextNode(r.links[m].t));
+          lk.appendChild(a);
+        }
+        card.appendChild(lk);
+      }
+      host.appendChild(card);
+    }
+
+    var addr = $("addrJa"), flag = $("addrSaved");
+    if(Store.get(K.addr) === null){ Store.set(K.addr, "ホテルグランビューガーデン沖縄"); }
+    bindSave(addr, K.addr, flag);
+    $("copyAddr").addEventListener("click", function(){
+      var txt = addr.value;
+      if(!txt){ flash(flag, "先貼上地址"); return; }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ flash(flag, "已複製"); }, function(){ selectFallback(addr, flag); });
+      } else { selectFallback(addr, flag); }
+    }, false);
+  }
+  function selectFallback(ta, flag){
+    ta.focus(); ta.setSelectionRange(0, ta.value.length);
+    flash(flag, "已選取，長按複製");
+  }
+
+  /* ================= expenses ================= */
+  var expenses = getJSON(K.exp, []);
+  function saveExp(){ setJSON(K.exp, expenses); }
+
+  function renderExpenses(){
+    var rate = parseFloat($("rate").value) || 0;
+    var budget = parseFloat($("budget").value) || 0;
+    var total = 0, byCat = {}, byDay = {}, i;
+    for(i=0;i<expenses.length;i++){
+      var e = expenses[i];
+      total += e.a;
+      byCat[e.c] = (byCat[e.c] || 0) + e.a;
+      if(!byDay[e.d]){ byDay[e.d] = []; }
+      byDay[e.d].push(e);
+    }
+    $("sumJpy").textContent = "¥" + money(total);
+    $("sumTwd").textContent = rate ? ("約 NT$" + money(total * rate)) : "設定匯率後換算";
+    $("cntLabel").textContent = expenses.length + " 筆";
+    if(budget > 0){
+      var left = budget - total;
+      $("budgetLeft").textContent = (left >= 0 ? "剩 ¥" + money(left) : "超支 ¥" + money(-left));
+      $("budgetLeft").style.color = left >= 0 ? "" : "#E04E2A";
+    } else {
+      $("budgetLeft").textContent = "未設預算";
+      $("budgetLeft").style.color = "";
+    }
+
+    var bars = $("catbars");
+    bars.innerHTML = "";
+    var maxv = 0, k;
+    for(k in byCat){ if(byCat.hasOwnProperty(k) && byCat[k] > maxv){ maxv = byCat[k]; } }
+    for(i=0;i<CATS.length;i++){
+      var nm = CATS[i].n, v = byCat[nm] || 0;
+      if(v === 0){ continue; }
+      var row = el("div","catrow");
+      row.appendChild(el("span","nm", nm));
+      var tr = el("div","track");
+      var fill = el("i");
+      fill.style.width = (maxv ? (v/maxv*100) : 0) + "%";
+      fill.style.background = CATS[i].c;
+      tr.appendChild(fill);
+      row.appendChild(tr);
+      row.appendChild(el("span","amt", "¥" + money(v)));
+      bars.appendChild(row);
+    }
+    if(!expenses.length){ bars.appendChild(el("p","note","還沒有紀錄，在下面記第一筆。")); }
+
+    var host = $("expList");
+    host.innerHTML = "";
+    var days = [];
+    for(k in byDay){ if(byDay.hasOwnProperty(k)){ days.push(k); } }
+    days.sort();
+    days.reverse();
+    for(i=0;i<days.length;i++){
+      var d = days[i], rows = byDay[d], dayTotal = 0, j;
+      for(j=0;j<rows.length;j++){ dayTotal += rows[j].a; }
+      host.appendChild(el("p","exp-day", d + " ・ ¥" + money(dayTotal)));
+      for(j=rows.length-1;j>=0;j--){
+        var e2 = rows[j];
+        var line = el("div","exp");
+        var dot = el("span","dot");
+        dot.style.background = catColor(e2.c);
+        line.appendChild(dot);
+        var who = el("div","who");
+        who.appendChild(el("b", null, e2.n || e2.c));
+        who.appendChild(el("small", null, e2.c + (rate ? " ・ 約 NT$" + money(e2.a * rate) : "")));
+        line.appendChild(who);
+        line.appendChild(el("span","yen","¥" + money(e2.a)));
+        var del = el("button","del","×");
+        del.type = "button";
+        del.setAttribute("data-id", e2.id);
+        del.setAttribute("aria-label","刪除這筆");
+        line.appendChild(del);
+        host.appendChild(line);
+      }
+    }
+  }
+
+  function initExpenses(){
+    var rateIn = $("rate"), budIn = $("budget"), dateIn = $("expDate");
+    rateIn.value = Store.get(K.rate) || "0.21";
+    budIn.value = Store.get(K.budget) || "";
+    var t = todayStr();
+    dateIn.value = (t >= "2026-08-26" && t <= "2026-08-29") ? t : "2026-08-26";
+
+    rateIn.addEventListener("input", function(){ Store.set(K.rate, rateIn.value); renderExpenses(); }, false);
+    budIn.addEventListener("input", function(){ Store.set(K.budget, budIn.value); renderExpenses(); }, false);
+
+    $("expAdd").addEventListener("click", function(){
+      var amt = parseFloat($("expAmt").value);
+      if(!amt || amt <= 0){ $("expAmt").focus(); return; }
+      expenses.push({
+        id: "e" + Date.now() + Math.floor(Math.random()*1000),
+        a: amt, c: $("expCat").value, n: $("expNote").value, d: dateIn.value || todayStr()
+      });
+      saveExp();
+      $("expAmt").value = ""; $("expNote").value = "";
+      renderExpenses();
+    }, false);
+
+    $("expList").addEventListener("click", function(ev){
+      var t2 = ev.target;
+      if(!t2 || t2.className !== "del"){ return; }
+      var id = t2.getAttribute("data-id"), out = [], i;
+      for(i=0;i<expenses.length;i++){ if(expenses[i].id !== id){ out.push(expenses[i]); } }
+      expenses = out;
+      saveExp();
+      renderExpenses();
+    }, false);
+
+    renderExpenses();
+  }
+
+  /* ================= documents ================= */
+  function compress(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var raw = reader.result;
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var max = 1400, w = img.width, h = img.height;
+          var r = Math.min(1, max / Math.max(w, h));
+          var c = document.createElement("canvas");
+          c.width = Math.round(w * r); c.height = Math.round(h * r);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          cb(c.toDataURL("image/jpeg", 0.72));
+        } catch(e){ cb(raw); }
+      };
+      img.onerror = function(){ cb(raw); };
+      img.src = raw;
+    };
+    reader.onerror = function(){ cb(null); };
+    reader.readAsDataURL(file);
+  }
+
+  function renderDocs(){
+    Docs.list(function(rows){
+      var grid = $("docGrid");
+      grid.innerHTML = "";
+      $("docEmpty").style.display = rows.length ? "none" : "";
+      var i;
+      for(i=0;i<rows.length;i++){
+        var r = rows[i];
+        var box = el("article","doc");
+        if(r.data && r.data.indexOf("data:image") === 0){
+          var im = document.createElement("img");
+          im.className = "thumb";
+          im.src = r.data;
+          im.alt = r.type;
+          im.setAttribute("data-id", r.id);
+          box.appendChild(im);
+        } else {
+          var fb = el("button","filethumb","FILE");
+          fb.type = "button";
+          fb.setAttribute("data-id", r.id);
+          box.appendChild(fb);
+        }
+        var meta = el("div","meta");
+        meta.appendChild(el("b", null, r.type));
+        var del = el("button", null, "×");
+        del.type = "button";
+        del.setAttribute("data-del", r.id);
+        del.setAttribute("aria-label","刪除 " + r.type);
+        meta.appendChild(del);
+        box.appendChild(meta);
+        grid.appendChild(box);
+      }
+    });
+  }
+
+  function initDocs(){
+    var fileIn = $("docFile"), msg = $("docMsg");
+    fileIn.addEventListener("change", function(){
+      var f = fileIn.files && fileIn.files[0];
+      if(!f){ return; }
+      msg.textContent = "處理中…";
+      compress(f, function(data){
+        if(!data){ msg.textContent = "這個檔案讀不到，換一張試試。"; return; }
+        var rec = { id:"d"+Date.now(), type:$("docType").value, at:Date.now(), data:data };
+        Docs.put(rec, function(ok){
+          fileIn.value = "";
+          msg.textContent = ok ? "已存到本機。" : "空間不足，先刪掉幾張舊的再存。";
+          renderDocs();
+        });
+      });
+    }, false);
+
+    $("docGrid").addEventListener("click", function(ev){
+      var t = ev.target;
+      if(!t){ return; }
+      var delId = t.getAttribute && t.getAttribute("data-del");
+      if(delId){
+        if(t.getAttribute("data-armed") === "1"){
+          Docs.del(delId, function(){ renderDocs(); });
+        } else {
+          t.setAttribute("data-armed","1");
+          t.textContent = "確定刪除?";
+          t.style.color = "#E04E2A";
+          t.style.fontSize = "12px";
+          setTimeout(function(){
+            if(t.parentNode){ t.removeAttribute("data-armed"); t.textContent = "×"; t.style.color = ""; t.style.fontSize = ""; }
+          }, 3500);
+        }
+        return;
+      }
+      var openId = t.getAttribute && t.getAttribute("data-id");
+      if(openId){
+        Docs.list(function(rows){
+          var i;
+          for(i=0;i<rows.length;i++){
+            if(rows[i].id === openId){
+              $("viewerTitle").textContent = rows[i].type;
+              $("viewerImg").src = rows[i].data;
+              $("viewer").hidden = false;
+              break;
+            }
+          }
+        });
+      }
+    }, false);
+
+    $("viewerClose").addEventListener("click", function(){
+      $("viewer").hidden = true;
+      $("viewerImg").src = "";
+    }, false);
+
+    bindSave($("idPass"), K.ids + ".pass", $("idSaved"));
+    bindSave($("idExp"), K.ids + ".exp", $("idSaved"));
+    bindSave($("idIns"), K.ids + ".ins", $("idSaved"));
+    bindSave($("idSos"), K.ids + ".sos", $("idSaved"));
+    bindSave($("idMisc"), K.ids + ".misc", $("idSaved"));
+
+    renderDocs();
+  }
+
+  /* ================= checklist ================= */
+  var state = getJSON(K.list, {});
+  function saveState(){ setJSON(K.list, state); }
+  function updateProgress(){
+    var total = 0, done = 0, i, j;
+    for(i=0;i<GROUPS.length;i++){
+      for(j=0;j<GROUPS[i].items.length;j++){
+        total++;
+        if(state[i+"-"+j]){ done++; }
+      }
+    }
+    $("progCnt").textContent = done + " / " + total;
+    $("barFill").style.width = (total ? (done/total*100) : 0) + "%";
+  }
+  function renderGroups(){
+    var host = $("groups"), i, j;
+    for(i=0;i<GROUPS.length;i++){
+      var g = GROUPS[i];
+      var box = el("section","group");
+      var h = el("h3", null, g.g);
+      h.appendChild(el("em", null, g.en));
+      box.appendChild(h);
+      var ul = el("ul","items");
+      for(j=0;j<g.items.length;j++){
+        var it = g.items[j], id = i + "-" + j;
+        var li = document.createElement("li");
+        var lab = document.createElement("label");
+        lab.className = "item" + (state[id] ? " done" : "");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!state[id];
+        cb.setAttribute("data-id", id);
+        var sp = el("span", null, it.t);
+        if(it.h){ sp.appendChild(el("span","hint", it.h)); }
+        lab.appendChild(cb);
+        lab.appendChild(sp);
+        li.appendChild(lab);
+        ul.appendChild(li);
+      }
+      box.appendChild(ul);
+      host.appendChild(box);
+    }
+    host.addEventListener("change", function(ev){
+      var t = ev.target;
+      if(!t || t.type !== "checkbox"){ return; }
+      var id = t.getAttribute("data-id");
+      if(t.checked){ state[id] = 1; } else { delete state[id]; }
+      if(t.parentNode){ t.parentNode.className = "item" + (t.checked ? " done" : ""); }
+      saveState();
+      updateProgress();
+    }, false);
+  }
+  function initReset(){
+    var btn = $("resetBtn"), armed = false, timer = null;
+    btn.addEventListener("click", function(){
+      if(!armed){
+        armed = true; btn.className = "btn warn"; btn.textContent = "再按一次確認";
+        timer = setTimeout(function(){ armed = false; btn.className = "btn"; btn.textContent = "全部重設"; }, 4000);
+        return;
+      }
+      if(timer){ clearTimeout(timer); }
+      armed = false;
+      state = {};
+      Store.del(K.list);
+      var boxes = document.querySelectorAll("#groups input[type=checkbox]"), i;
+      for(i=0;i<boxes.length;i++){
+        boxes[i].checked = false;
+        boxes[i].parentNode.className = "item";
+      }
+      updateProgress();
+      btn.className = "btn"; btn.textContent = "已重設";
+      setTimeout(function(){ btn.textContent = "全部重設"; }, 1600);
+    }, false);
+  }
+
+  /* ================= tabs ================= */
+  function initTabs(){
+    var ids = ["plan","book","move","cost","docs","list"], i;
+    function select(name){
+      var k;
+      for(k=0;k<ids.length;k++){
+        var on = ids[k] === name;
+        $("tab-"+ids[k]).setAttribute("aria-selected", on ? "true" : "false");
+        $("panel-"+ids[k]).hidden = !on;
+      }
+      window.scrollTo(0, 0);
+    }
+    for(i=0;i<ids.length;i++){
+      (function(name){
+        $("tab-"+name).addEventListener("click", function(){ select(name); }, false);
+      })(ids[i]);
+    }
+  }
+
+  /* ================= boot ================= */
+  renderCountdown();
+  renderDays();
+  renderRoutes();
+  renderGroups();
+  updateProgress();
+  initExpenses();
+  initDocs();
+  initTabs();
+  initReset();
+  bindSave($("notes"), K.note, $("notesSaved"));
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  if(!("serviceWorker" in navigator)){ return; }
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js").then(function(reg){
+      reg.addEventListener("updatefound", function(){
+        var w = reg.installing;
+        if(!w){ return; }
+        w.addEventListener("statechange", function(){
+          if(w.state === "installed" && navigator.serviceWorker.controller){
+            var bar = document.createElement("button");
+            bar.type = "button";
+            bar.textContent = "有新版本，點此更新";
+            bar.style.cssText = "position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;border:0;border-radius:22px;padding:13px;background:#12312C;color:#fff;font-size:14px;font-family:inherit;box-shadow:0 8px 24px rgba(18,49,44,.28)";
+            bar.addEventListener("click", function(){ window.location.reload(); }, false);
+            document.body.appendChild(bar);
+          }
+        }, false);
+      }, false);
+    })["catch"](function(){});
+  }, false);
+})();
+</script>
+</body>
+</html>
