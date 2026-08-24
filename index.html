@@ -133,6 +133,30 @@ main{padding-top:22px}
 .links a:active{background:#F2F6F4}
 .links a:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
 
+/* weather */
+.wx-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.wx-head .stamp{font-family:var(--mono);font-size:11px;color:var(--ink-soft);letter-spacing:.08em}
+.wx-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin:0 0 16px;overflow:hidden}
+.wx-top{padding:16px 18px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line)}
+.wx-place{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.04em;margin:0}
+.wx-now{font-family:var(--mono);font-size:13px;color:var(--ink-soft);margin-top:3px}
+.wx-now b{color:var(--ink);font-size:22px;font-weight:600;margin-right:6px}
+.risk{font-family:var(--mono);font-size:10px;letter-spacing:.14em;border-radius:20px;padding:5px 11px;color:#fff;white-space:nowrap}
+.risk.lv0{background:var(--sea)}
+.risk.lv1{background:var(--marigold);color:#3A2A00}
+.risk.lv2{background:#E07B1F}
+.risk.lv3{background:var(--coral)}
+.wx-days{list-style:none;margin:0;padding:6px 18px 14px}
+.wx-day{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F4F2;font-size:14px}
+.wx-day:last-child{border-bottom:0}
+.wx-day.trip{background:linear-gradient(90deg,rgba(240,168,27,.10),transparent);margin:0 -18px;padding-left:18px;padding-right:18px}
+.wx-day .dt{flex:0 0 62px;font-family:var(--mono);font-size:12px;color:var(--sea)}
+.wx-day .sky{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-day .sky small{display:block;color:var(--ink-soft);font-size:12px}
+.wx-day .tmp{font-family:var(--mono);font-size:13px;flex:0 0 74px;text-align:right}
+.wx-day .dot2{flex:0 0 8px;height:8px;border-radius:50%}
+.wx-msg{font-size:13.5px;color:var(--ink-soft);padding:16px 18px}
+
 /* forms */
 .field{margin:0 0 12px}
 .field label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-soft);margin-bottom:5px}
@@ -246,6 +270,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     <button class="tab" id="tab-plan" role="tab" aria-selected="true" aria-controls="panel-plan">行程</button>
     <button class="tab" id="tab-book" role="tab" aria-selected="false" aria-controls="panel-book">航班住宿</button>
     <button class="tab" id="tab-move" role="tab" aria-selected="false" aria-controls="panel-move">交通</button>
+    <button class="tab" id="tab-wx" role="tab" aria-selected="false" aria-controls="panel-wx">天氣</button>
     <button class="tab" id="tab-cost" role="tab" aria-selected="false" aria-controls="panel-cost">花費</button>
     <button class="tab" id="tab-docs" role="tab" aria-selected="false" aria-controls="panel-docs">證件</button>
     <button class="tab" id="tab-list" role="tab" aria-selected="false" aria-controls="panel-list">備忘</button>
@@ -337,6 +362,34 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     </div>
   </section>
 
+  <!-- 天氣 -->
+  <section class="panel" id="panel-wx" role="tabpanel" aria-labelledby="tab-wx" hidden>
+    <div class="wx-head">
+      <div class="sec-head" style="margin:0"><h2>天氣與風雨動態</h2></div>
+      <button class="btn" id="wxRefresh" type="button">更新</button>
+    </div>
+    <p class="stamp" id="wxStamp" style="font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:0 0 12px"></p>
+    <div id="wxCards"></div>
+
+    <div class="warnbox">
+      <b>風險等級是推估，不是官方颱風預報</b>
+      等級由預報的最大陣風與雨量換算（陣風 ≥62 km/h 注意、≥88 警戒、≥118 km/h 已達颱風級風力）。實際颱風路徑、警報與停班停課，一律以下方官方連結為準。
+    </div>
+
+    <div class="card card-pad">
+      <h3 style="font-family:var(--serif);font-size:17px;margin:0 0 4px;font-weight:600">官方即時資訊</h3>
+      <div class="links" style="border-top:0;padding-top:8px;margin-top:4px">
+        <a href="https://www.cwa.gov.tw/V8/C/P/Typhoon/TY_NEWS.html" target="_blank" rel="noopener noreferrer">中央氣象署 颱風消息</a>
+        <a href="https://www.cwa.gov.tw/V8/C/P/Typhoon/TY_WARN.html" target="_blank" rel="noopener noreferrer">中央氣象署 颱風警報</a>
+        <a href="https://www.jma.go.jp/bosai/map.html#contents=typhoon" target="_blank" rel="noopener noreferrer">日本気象庁 台風情報</a>
+        <a href="https://www.flypeach.com/tw/news/typhoon" target="_blank" rel="noopener noreferrer">樂桃 颱風應對說明</a>
+        <a href="https://www.flypeach.com/tw/lm/flightstatus" target="_blank" rel="noopener noreferrer">樂桃 航班動態查詢</a>
+      </div>
+      <p class="note" style="margin-top:12px">颱風消息每 6 小時更新（02、08、14、20 時觀測後約 1.5–2 小時發布）。若航班取消或大幅延誤，樂桃不分票種都可免手續費改期或退票。</p>
+    </div>
+    <p class="note" style="text-align:center">預報資料來源：Open-Meteo</p>
+  </section>
+
   <!-- 花費 -->
   <section class="panel" id="panel-cost" role="tabpanel" aria-labelledby="tab-cost" hidden>
     <div class="sec-head"><h2>花費統計</h2><span>EXPENSES</span></div>
@@ -346,6 +399,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         <div>
           <div class="big" id="sumJpy">¥0</div>
           <div class="twd" id="sumTwd">約 NT$0</div>
+          <div class="twd" id="sumUsd">約 US$0</div>
         </div>
         <div class="right">
           <div class="twd" id="budgetLeft">未設預算</div>
@@ -357,7 +411,16 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
 
     <div class="card card-pad">
       <div class="row2">
-        <div class="field"><label>金額 JPY</label><input type="number" id="expAmt" inputmode="numeric" placeholder="1200"></div>
+        <div class="field"><label>金額</label><input type="number" id="expAmt" inputmode="decimal" step="0.01" placeholder="1200"></div>
+        <div class="field"><label>幣別</label>
+          <select id="expCur">
+            <option value="JPY">日幣 ¥</option>
+            <option value="TWD">台幣 NT$</option>
+            <option value="USD">美元 US$</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
         <div class="field"><label>類別</label>
           <select id="expCat">
             <option value="餐飲">餐飲</option>
@@ -368,18 +431,19 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
             <option value="其他">其他</option>
           </select>
         </div>
+        <div class="field"><label>日期</label><input type="date" id="expDate"></div>
       </div>
       <div class="field"><label>說明</label><input type="text" id="expNote" placeholder="例：iias 豐崎 午餐"></div>
-      <div class="field"><label>日期</label><input type="date" id="expDate"></div>
       <button class="btn solid wide" id="expAdd" type="button">記一筆</button>
     </div>
 
     <div class="card card-pad">
       <div class="row2">
-        <div class="field"><label>匯率 1 JPY = ? TWD</label><input type="number" id="rate" step="0.001" inputmode="decimal"></div>
-        <div class="field"><label>預算 JPY（可留空）</label><input type="number" id="budget" inputmode="numeric" placeholder="80000"></div>
+        <div class="field"><label>1 JPY = ? TWD</label><input type="number" id="rate" step="0.0001" inputmode="decimal"></div>
+        <div class="field"><label>1 USD = ? JPY</label><input type="number" id="rateUsd" step="0.01" inputmode="decimal"></div>
       </div>
-      <p class="note">匯率與預算存在本機，隨時可改。</p>
+      <div class="field"><label>預算 JPY（可留空）</label><input type="number" id="budget" inputmode="numeric" placeholder="80000"></div>
+      <p class="note">三種幣別都會換算成日幣統計。匯率與預算存在本機，出發前記得更新成當天的實際匯率。</p>
     </div>
 
     <div id="expList"></div>
@@ -483,7 +547,8 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   })();
   var K = {
     list:"oki2026.checklist", note:"oki2026.notes", exp:"oki2026.expenses",
-    rate:"oki2026.rate", budget:"oki2026.budget", ids:"oki2026.ids", addr:"oki2026.addrja"
+    rate:"oki2026.rate", rateUsd:"oki2026.rateusd", lastCur:"oki2026.lastcur",
+    budget:"oki2026.budget", ids:"oki2026.ids", addr:"oki2026.addrja", wx:"oki2026.weather"
   };
   function getJSON(k, dflt){
     var raw = Store.get(k);
@@ -689,6 +754,27 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   function $(id){ return document.getElementById(id); }
   function pad(n){ return (n<10?"0":"") + n; }
   function todayStr(){ var d = new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  var CUR = { JPY:"¥", TWD:"NT$", USD:"US$" };
+  function rates(){
+    return {
+      jt: parseFloat($("rate").value) || 0,
+      uj: parseFloat($("rateUsd").value) || 0
+    };
+  }
+  function toJpy(e, r){
+    var c = e.u || "JPY";
+    if(c === "TWD"){ return r.jt ? e.a / r.jt : 0; }
+    if(c === "USD"){ return r.uj ? e.a * r.uj : 0; }
+    return e.a;
+  }
+  function num(n){
+    var neg = n < 0;
+    n = Math.abs(n);
+    var ip = Math.floor(n), fp = Math.round((n - ip) * 100);
+    if(fp === 100){ ip += 1; fp = 0; }
+    var s = money(ip) + (fp ? ("." + (fp < 10 ? "0" : "") + fp) : "");
+    return (neg ? "-" : "") + s;
+  }
   function money(n){
     var s = String(Math.round(n)), out = "", i, c = 0;
     for(i=s.length-1;i>=0;i--){ out = s.charAt(i) + out; c++; if(c%3===0 && i>0){ out = "," + out; } }
@@ -810,23 +896,160 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     flash(flag, "已選取，長按複製");
   }
 
+  /* ================= weather ================= */
+  var WX_SPOTS = [
+    { name:"沖繩・那霸", lat:26.2124, lon:127.6792 },
+    { name:"台北・桃園機場", lat:25.0777, lon:121.2328 }
+  ];
+  var WMO = {
+    0:"晴", 1:"大致晴朗", 2:"多雲時晴", 3:"陰天", 45:"有霧", 48:"霧凇",
+    51:"毛毛雨", 53:"毛毛雨", 55:"較大毛毛雨", 61:"小雨", 63:"中雨", 65:"大雨",
+    66:"凍雨", 67:"凍雨", 71:"小雪", 73:"中雪", 75:"大雪", 77:"雪粒",
+    80:"陣雨", 81:"較強陣雨", 82:"劇烈陣雨", 85:"陣雪", 86:"強陣雪",
+    95:"雷雨", 96:"雷雨夾冰雹", 99:"強雷雨夾冰雹"
+  };
+  var RISK = [
+    { lab:"風雨平穩", cls:"lv0", c:"#0F7C7B" },
+    { lab:"留意風雨", cls:"lv1", c:"#F0A81B" },
+    { lab:"暴風警戒", cls:"lv2", c:"#E07B1F" },
+    { lab:"颱風級風力", cls:"lv3", c:"#E04E2A" }
+  ];
+  function riskLevel(gust, rain){
+    gust = gust || 0; rain = rain || 0;
+    if(gust >= 118 || (gust >= 90 && rain >= 100)){ return 3; }
+    if(gust >= 88){ return 2; }
+    if(gust >= 62 || rain >= 80){ return 1; }
+    return 0;
+  }
+  function wxURL(spot){
+    return "https://api.open-meteo.com/v1/forecast?latitude=" + spot.lat +
+      "&longitude=" + spot.lon +
+      "&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max" +
+      "&forecast_days=10&timezone=auto";
+  }
+  function renderWeather(payload, stamp, offline){
+    var host = $("wxCards");
+    host.innerHTML = "";
+    if(!payload){
+      var box = el("div","wx-card");
+      box.appendChild(el("p","wx-msg","目前抓不到預報資料。連上網路後按右上角「更新」再試一次。"));
+      host.appendChild(box);
+      $("wxStamp").textContent = "";
+      return;
+    }
+    var d = new Date(stamp);
+    $("wxStamp").textContent = (offline ? "離線快取 ・ " : "更新於 ") +
+      d.getFullYear() + "/" + pad(d.getMonth()+1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+
+    var i, k;
+    for(i=0;i<payload.length && i<WX_SPOTS.length;i++){
+      var w = payload[i], spot = WX_SPOTS[i];
+      if(!w || !w.daily){ continue; }
+      var days = w.daily.time || [], worst = 0;
+      for(k=0;k<days.length;k++){
+        if(days[k] >= "2026-08-26" && days[k] <= "2026-08-29"){
+          var lv0 = riskLevel(w.daily.wind_gusts_10m_max[k], w.daily.precipitation_sum[k]);
+          if(lv0 > worst){ worst = lv0; }
+        }
+      }
+      var card = el("article","wx-card");
+      var top = el("div","wx-top");
+      var left = el("div");
+      left.appendChild(el("h3","wx-place", spot.name));
+      var now = el("div","wx-now");
+      if(w.current){
+        now.appendChild(el("b", null, Math.round(w.current.temperature_2m) + "°"));
+        now.appendChild(document.createTextNode(
+          (WMO[w.current.weather_code] || "—") + " ・ 風 " + Math.round(w.current.wind_speed_10m) +
+          " / 陣風 " + Math.round(w.current.wind_gusts_10m) + " km/h"));
+      }
+      left.appendChild(now);
+      top.appendChild(left);
+      var badge = el("span","risk " + RISK[worst].cls, RISK[worst].lab);
+      top.appendChild(badge);
+      card.appendChild(top);
+
+      var ul = el("ul","wx-days");
+      for(k=0;k<days.length && k<7;k++){
+        var date = days[k];
+        var trip = (date >= "2026-08-26" && date <= "2026-08-29");
+        var lv = riskLevel(w.daily.wind_gusts_10m_max[k], w.daily.precipitation_sum[k]);
+        var li = el("li","wx-day" + (trip ? " trip" : ""));
+        var dot = el("span","dot2");
+        dot.style.background = RISK[lv].c;
+        li.appendChild(dot);
+        li.appendChild(el("span","dt", date.slice(5).replace("-","/") + (trip ? " ★" : "")));
+        var sky = el("div","sky");
+        sky.appendChild(document.createTextNode(WMO[w.daily.weather_code[k]] || "—"));
+        sky.appendChild(el("small", null,
+          "降雨 " + (w.daily.precipitation_probability_max[k] === null ? "—" : w.daily.precipitation_probability_max[k] + "%") +
+          " ・ 雨量 " + Math.round(w.daily.precipitation_sum[k] || 0) + "mm" +
+          " ・ 陣風 " + Math.round(w.daily.wind_gusts_10m_max[k] || 0) + "km/h"));
+        li.appendChild(sky);
+        li.appendChild(el("span","tmp", Math.round(w.daily.temperature_2m_min[k]) + "° / " + Math.round(w.daily.temperature_2m_max[k]) + "°"));
+        ul.appendChild(li);
+      }
+      card.appendChild(ul);
+      host.appendChild(card);
+    }
+  }
+  function loadWeather(force){
+    var cached = getJSON(K.wx, null);
+    if(cached && cached.at && !force){
+      renderWeather(cached.p, cached.at, (Date.now() - cached.at) > 3600000);
+      if((Date.now() - cached.at) < 1800000){ return; }
+    }
+    var btn = $("wxRefresh");
+    btn.textContent = "更新中";
+    if(!window.fetch){
+      btn.textContent = "更新";
+      if(!cached){ renderWeather(null); }
+      return;
+    }
+    var jobs = [], i;
+    for(i=0;i<WX_SPOTS.length;i++){
+      jobs.push(window.fetch(wxURL(WX_SPOTS[i])).then(function(res){
+        if(!res.ok){ throw new Error("bad"); }
+        return res.json();
+      }));
+    }
+    Promise.all(jobs).then(function(list){
+      var arr = [], m;
+      for(m=0;m<list.length;m++){ arr.push(list[m] && list[m].length ? list[m][0] : list[m]); }
+      setJSON(K.wx, { at: Date.now(), p: arr });
+      renderWeather(arr, Date.now(), false);
+      btn.textContent = "更新";
+    })["catch"](function(){
+      btn.textContent = "更新";
+      if(cached && cached.at){ renderWeather(cached.p, cached.at, true); }
+      else { renderWeather(null); }
+    });
+  }
+  function initWeather(){
+    $("wxRefresh").addEventListener("click", function(){ loadWeather(true); }, false);
+    loadWeather(false);
+  }
+
   /* ================= expenses ================= */
   var expenses = getJSON(K.exp, []);
   function saveExp(){ setJSON(K.exp, expenses); }
 
   function renderExpenses(){
-    var rate = parseFloat($("rate").value) || 0;
+    var r = rates();
     var budget = parseFloat($("budget").value) || 0;
     var total = 0, byCat = {}, byDay = {}, i;
     for(i=0;i<expenses.length;i++){
       var e = expenses[i];
-      total += e.a;
-      byCat[e.c] = (byCat[e.c] || 0) + e.a;
+      var j = toJpy(e, r);
+      total += j;
+      byCat[e.c] = (byCat[e.c] || 0) + j;
       if(!byDay[e.d]){ byDay[e.d] = []; }
       byDay[e.d].push(e);
     }
     $("sumJpy").textContent = "¥" + money(total);
-    $("sumTwd").textContent = rate ? ("約 NT$" + money(total * rate)) : "設定匯率後換算";
+    $("sumTwd").textContent = r.jt ? ("約 NT$" + money(total * r.jt)) : "填 JPY→TWD 匯率後換算";
+    $("sumUsd").textContent = r.uj ? ("約 US$" + num(total / r.uj)) : "填 USD→JPY 匯率後換算";
     $("cntLabel").textContent = expenses.length + " 筆";
     if(budget > 0){
       var left = budget - total;
@@ -865,19 +1088,24 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     days.reverse();
     for(i=0;i<days.length;i++){
       var d = days[i], rows = byDay[d], dayTotal = 0, j;
-      for(j=0;j<rows.length;j++){ dayTotal += rows[j].a; }
+      for(j=0;j<rows.length;j++){ dayTotal += toJpy(rows[j], r); }
       host.appendChild(el("p","exp-day", d + " ・ ¥" + money(dayTotal)));
       for(j=rows.length-1;j>=0;j--){
         var e2 = rows[j];
+        var cur2 = e2.u || "JPY";
+        var jpy2 = toJpy(e2, r);
         var line = el("div","exp");
         var dot = el("span","dot");
         dot.style.background = catColor(e2.c);
         line.appendChild(dot);
         var who = el("div","who");
         who.appendChild(el("b", null, e2.n || e2.c));
-        who.appendChild(el("small", null, e2.c + (rate ? " ・ 約 NT$" + money(e2.a * rate) : "")));
+        var sub = e2.c;
+        if(cur2 !== "JPY"){ sub += " ・ ≈ ¥" + money(jpy2); }
+        else if(r.jt){ sub += " ・ 約 NT$" + money(jpy2 * r.jt); }
+        who.appendChild(el("small", null, sub));
         line.appendChild(who);
-        line.appendChild(el("span","yen","¥" + money(e2.a)));
+        line.appendChild(el("span","yen", CUR[cur2] + num(e2.a)));
         var del = el("button","del","×");
         del.type = "button";
         del.setAttribute("data-id", e2.id);
@@ -889,21 +1117,26 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   }
 
   function initExpenses(){
-    var rateIn = $("rate"), budIn = $("budget"), dateIn = $("expDate");
+    var rateIn = $("rate"), usdIn = $("rateUsd"), budIn = $("budget"), dateIn = $("expDate");
     rateIn.value = Store.get(K.rate) || "0.21";
+    usdIn.value = Store.get(K.rateUsd) || "150";
     budIn.value = Store.get(K.budget) || "";
+    $("expCur").value = Store.get(K.lastCur) || "JPY";
     var t = todayStr();
     dateIn.value = (t >= "2026-08-26" && t <= "2026-08-29") ? t : "2026-08-26";
 
     rateIn.addEventListener("input", function(){ Store.set(K.rate, rateIn.value); renderExpenses(); }, false);
+    usdIn.addEventListener("input", function(){ Store.set(K.rateUsd, usdIn.value); renderExpenses(); }, false);
     budIn.addEventListener("input", function(){ Store.set(K.budget, budIn.value); renderExpenses(); }, false);
 
     $("expAdd").addEventListener("click", function(){
       var amt = parseFloat($("expAmt").value);
       if(!amt || amt <= 0){ $("expAmt").focus(); return; }
+      var cur = $("expCur").value;
+      Store.set(K.lastCur, cur);
       expenses.push({
         id: "e" + Date.now() + Math.floor(Math.random()*1000),
-        a: amt, c: $("expCat").value, n: $("expNote").value, d: dateIn.value || todayStr()
+        a: amt, u: cur, c: $("expCat").value, n: $("expNote").value, d: dateIn.value || todayStr()
       });
       saveExp();
       $("expAmt").value = ""; $("expNote").value = "";
@@ -1123,7 +1356,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
 
   /* ================= tabs ================= */
   function initTabs(){
-    var ids = ["plan","book","move","cost","docs","list"], i;
+    var ids = ["plan","book","move","wx","cost","docs","list"], i;
     function select(name){
       var k;
       for(k=0;k<ids.length;k++){
@@ -1146,6 +1379,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   renderRoutes();
   renderGroups();
   updateProgress();
+  initWeather();
   initExpenses();
   initDocs();
   initTabs();
