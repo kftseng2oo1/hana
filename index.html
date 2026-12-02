@@ -301,7 +301,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     <div class="card card-pad" id="flightForm" hidden style="margin-top:12px">
       <div class="row2">
         <div class="field"><label>航空公司</label><input type="text" id="fAir" placeholder="樂桃航空 PEACH"></div>
-        <div class="field"><label>航班編號</label><input type="text" id="fNo" placeholder="MM922"></div>
+        <div class="field"><label>航班編號</label><input type="text" id="fNo" placeholder="JX302" autocapitalize="characters" autocomplete="off"></div>
       </div>
       <div class="row2">
         <div class="field"><label>方向</label>
@@ -310,7 +310,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         <div class="field"><label>日期</label><input type="date" id="fDate"></div>
       </div>
       <div class="row2">
-        <div class="field"><label>出發代碼</label><input type="text" id="fFrom" placeholder="TPE"></div>
+        <div class="field"><label>出發代碼</label><input type="text" id="fFrom" placeholder="TPE" autocapitalize="characters" autocomplete="off" maxlength="3"></div>
         <div class="field"><label>出發地點</label><input type="text" id="fFromN" placeholder="台北桃園 T1"></div>
       </div>
       <div class="row2">
@@ -318,7 +318,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         <div class="field"><label>抵達</label><input type="time" id="fArr"></div>
       </div>
       <div class="row2">
-        <div class="field"><label>抵達代碼</label><input type="text" id="fTo" placeholder="OKA"></div>
+        <div class="field"><label>抵達代碼</label><input type="text" id="fTo" placeholder="OKA" autocapitalize="characters" autocomplete="off" maxlength="3"></div>
         <div class="field"><label>抵達地點</label><input type="text" id="fToN" placeholder="那霸機場"></div>
       </div>
       <div class="field"><label>備註（行李、報到時間…）</label><input type="text" id="fNote" placeholder="手提 7kg 上限"></div>
@@ -1147,6 +1147,54 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     $("hNote").value = (cur.hotel && cur.hotel.note) || "";
   }
   function initFlights(){
+    /* 航班代號 → 航空公司；機場代碼 → 地點 */
+    var AIRLINES = {
+      JX:"星宇航空 STARLUX", CI:"中華航空 China Airlines", BR:"長榮航空 EVA Air", IT:"台灣虎航 tigerair",
+      AE:"華信航空 Mandarin", B7:"立榮航空 UNI Air", MM:"樂桃航空 Peach", GK:"捷星日本 Jetstar Japan",
+      JL:"日本航空 JAL", NH:"全日空 ANA", NU:"日本越洋航空 JTA", "7G":"星悅航空 StarFlyer", BC:"天馬航空 Skymark",
+      ZG:"ZIPAIR", "6J":"Solaseed Air", HD:"AIRDO", KE:"大韓航空 Korean Air", OZ:"韓亞航空 Asiana",
+      "7C":"濟州航空 Jeju Air", LJ:"真航空 Jin Air", TW:"德威航空 T'way", BX:"釜山航空 Air Busan",
+      ZE:"易斯達航空 Eastar Jet", RS:"首爾航空 Air Seoul", CX:"國泰航空 Cathay Pacific", UO:"香港快運 HK Express",
+      HX:"香港航空 Hong Kong Airlines", NX:"澳門航空 Air Macau", SQ:"新加坡航空 Singapore Airlines",
+      TR:"酷航 Scoot", TG:"泰國航空 Thai Airways", FD:"泰亞洲航空 Thai AirAsia", VZ:"泰越捷 Thai Vietjet",
+      VN:"越南航空 Vietnam Airlines", VJ:"越捷航空 Vietjet", MH:"馬來西亞航空 Malaysia Airlines",
+      AK:"亞洲航空 AirAsia", D7:"全亞洲航空 AirAsia X", PR:"菲律賓航空 Philippine Airlines", "5J":"宿霧太平洋 Cebu Pacific",
+      CA:"中國國際航空 Air China", MU:"中國東方航空", CZ:"中國南方航空", UA:"聯合航空 United", DL:"達美航空 Delta",
+      AA:"美國航空 American", KL:"荷蘭皇家航空 KLM", AF:"法國航空 Air France", LH:"漢莎航空 Lufthansa",
+      BA:"英國航空 British Airways", EK:"阿聯酋航空 Emirates", TK:"土耳其航空 Turkish Airlines", QF:"澳洲航空 Qantas"
+    };
+    var AIRPORTS = {
+      TPE:"台北桃園", TSA:"台北松山", RMQ:"台中", KHH:"高雄", TNN:"台南", HUN:"花蓮", TTT:"台東", MZG:"澎湖馬公", KNH:"金門",
+      OKA:"沖繩那霸", ISG:"石垣", MMY:"宮古", SHI:"下地島", NRT:"東京成田", HND:"東京羽田", KIX:"大阪關西", ITM:"大阪伊丹",
+      UKB:"神戶", NGO:"名古屋中部", FUK:"福岡", KMJ:"熊本", KOJ:"鹿兒島", KMI:"宮崎", OIT:"大分", NGS:"長崎", HSG:"佐賀",
+      CTS:"札幌新千歲", HKD:"函館", AKJ:"旭川", SDJ:"仙台", AOJ:"青森", HNA:"岩手花卷", AXT:"秋田", FSZ:"靜岡",
+      KMQ:"小松", TOY:"富山", KIJ:"新潟", HIJ:"廣島", OKJ:"岡山", TAK:"高松", MYJ:"松山", KCZ:"高知", YGJ:"米子", IBR:"茨城",
+      ICN:"首爾仁川", GMP:"首爾金浦", PUS:"釜山金海", CJU:"濟州", TAE:"大邱", CJJ:"清州",
+      HKG:"香港", MFM:"澳門", SIN:"新加坡樟宜", BKK:"曼谷蘇凡納布", DMK:"曼谷廊曼", CNX:"清邁", HKT:"普吉",
+      SGN:"胡志明市", HAN:"河內", DAD:"峴港", CXR:"芽莊", PQC:"富國島", KUL:"吉隆坡", BKI:"亞庇", PEN:"檳城",
+      MNL:"馬尼拉", CEB:"宿霧", DPS:"峇里島", CGK:"雅加達", PVG:"上海浦東", SHA:"上海虹橋", PEK:"北京首都", PKX:"北京大興",
+      XMN:"廈門", CAN:"廣州", SZX:"深圳", LAX:"洛杉磯", SFO:"舊金山", SEA:"西雅圖", JFK:"紐約甘迺迪", YVR:"溫哥華",
+      LHR:"倫敦希斯洛", CDG:"巴黎戴高樂", AMS:"阿姆斯特丹", FRA:"法蘭克福", MUC:"慕尼黑", VIE:"維也納", FCO:"羅馬",
+      IST:"伊斯坦堡", DXB:"杜拜", SYD:"雪梨", MEL:"墨爾本", BNE:"布里斯本", AKL:"奧克蘭", GUM:"關島", SPN:"塞班"
+    };
+    function autoFill(target, val){
+      var n = $(target);
+      if(!val){ return; }
+      if(!n.value || n.getAttribute("data-auto") === "1"){ n.value = val; n.setAttribute("data-auto","1"); }
+    }
+    function lockManual(id){ $(id).addEventListener("input", function(){ $(id).removeAttribute("data-auto"); }, false); }
+    lockManual("fAir"); lockManual("fFromN"); lockManual("fToN");
+    $("fNo").addEventListener("input", function(){
+      var v = $("fNo").value.toUpperCase().replace(/\s+/g,""), m = v.match(/^([A-Z0-9]{2})\d/);
+      if(m && AIRLINES[m[1]]){ autoFill("fAir", AIRLINES[m[1]]); }
+    }, false);
+    function bindPort(codeId, nameId){
+      $(codeId).addEventListener("input", function(){
+        var c = $(codeId).value.toUpperCase().replace(/[^A-Z]/g,"");
+        if(c.length === 3 && AIRPORTS[c]){ autoFill(nameId, AIRPORTS[c]); }
+      }, false);
+    }
+    bindPort("fFrom","fFromN"); bindPort("fTo","fToN");
     var FIDS = ["fAir","fNo","fDir","fDate","fFrom","fFromN","fDep","fTo","fToN","fArr","fNote"];
     var FKEYS = ["air","no","dir","date","from","fromN","dep","to","toN","arr","note"];
     var editingFlight = null;
@@ -1154,6 +1202,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       var i;
       for(i=0;i<FIDS.length;i++){ if(FIDS[i] !== "fDir" && FIDS[i] !== "fDate"){ $(FIDS[i]).value = ""; } }
       editingFlight = null;
+      $("fAir").removeAttribute("data-auto"); $("fFromN").removeAttribute("data-auto"); $("fToN").removeAttribute("data-auto");
       $("fAdd").textContent = "加入航班";
       $("flightForm").hidden = true;
     }
@@ -1192,6 +1241,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         if(!f0){ return; }
         for(k=0;k<FIDS.length;k++){ $(FIDS[k]).value = f0[FKEYS[k]] || (FIDS[k] === "fDir" ? "out" : ""); }
         editingFlight = eid;
+        $("fAir").removeAttribute("data-auto"); $("fFromN").removeAttribute("data-auto"); $("fToN").removeAttribute("data-auto");
         $("fAdd").textContent = "儲存修改";
         $("flightForm").hidden = false;
         $("flightForm").scrollIntoView({ behavior:"smooth", block:"start" });
