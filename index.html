@@ -73,7 +73,8 @@ main{padding-top:22px}
 .stop{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #F0F4F2;align-items:flex-start}
 .stop:last-child{border-bottom:0}
 .stop time{font-family:var(--mono);font-size:12px;color:var(--sea);flex:0 0 44px;padding-top:3px}
-.stop .body{flex:1;min-width:0}
+.stop .body{flex:1;min-width:0;cursor:pointer}
+.stop.editing{background:rgba(240,168,27,.10)}
 .stop .t{font-weight:600;font-size:15px}
 .stop .n{font-size:13.5px;color:var(--ink-soft);margin-top:2px}
 .stop .tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
@@ -510,6 +511,17 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     <div class="sec-head"><h2>我的旅程</h2><span>TRIPS</span></div>
     <div id="tripList"></div>
 
+    <div class="sec-head gap"><h2>編輯目前旅程</h2><span>EDIT</span></div>
+    <div class="card card-pad">
+      <div class="field"><label>旅程名稱</label><input type="text" id="eName"></div>
+      <div class="row2">
+        <div class="field"><label>出發日</label><input type="date" id="eStart"></div>
+        <div class="field"><label>回程日</label><input type="date" id="eEnd"></div>
+      </div>
+      <p class="note" id="eMsg">改日期時，原本每天填好的行程會依日期保留。</p>
+      <button class="btn solid wide" id="eSave" type="button" style="margin-top:12px">儲存修改</button>
+    </div>
+
     <div class="sec-head gap"><h2>新增旅程</h2><span>NEW</span></div>
     <div class="card card-pad">
       <div class="field"><label>旅程名稱</label><input type="text" id="tName" placeholder="例：京都紅葉五日"></div>
@@ -896,7 +908,10 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     if(!cur.start){ numTxt = "—"; lab = "尚未設定日期"; sub = ""; }
     else if(dayDiff(today, cur.start) > 0){
       numTxt = String(dayDiff(today, cur.start)); lab = "天後出發";
-      sub = cur.flights && cur.flights.length ? (cur.flights[0].no + " " + cur.flights[0].dep) : (cur.dest || "");
+      var fo = null, fi;
+      for(fi=0; cur.flights && fi<cur.flights.length; fi++){ if(cur.flights[fi].dir === "out"){ fo = cur.flights[fi]; break; } }
+      if(!fo && cur.flights && cur.flights.length){ fo = cur.flights[0]; }
+      sub = fo ? ((fo.no || "") + " " + (fo.dep || "")) : (cur.dest || "");
     } else if(today >= cur.start && today <= cur.end){
       numTxt = "DAY " + (dayDiff(cur.start, today) + 1); lab = "旅程進行中"; sub = cur.dest || "";
     } else { numTxt = "0"; lab = "旅程已結束"; sub = "歡迎回家"; }
@@ -928,6 +943,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         tm.textContent = s.time || "--:--";
         li.appendChild(tm);
         var body = el("div","body");
+        body.setAttribute("data-editstop", d.date + "|" + s.id);
         body.appendChild(el("div","t", s.t));
         if(s.n){ body.appendChild(el("div","n", s.n)); }
         if(s.tag){ body.appendChild(el("span","tag", s.tag)); }
@@ -962,6 +978,12 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       ok.type = "button";
       ok.setAttribute("data-addstop", d.date);
       box.appendChild(ok);
+      var cancel = el("button","btn wide","取消修改");
+      cancel.type = "button";
+      cancel.hidden = true;
+      cancel.style.marginTop = "8px";
+      cancel.setAttribute("data-cancelstop", d.date);
+      box.appendChild(cancel);
       foot.appendChild(box);
       card.appendChild(foot);
       host.appendChild(card);
@@ -987,6 +1009,29 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     $("days").addEventListener("click", function(ev){
       var t = ev.target;
       if(!t || !t.getAttribute){ return; }
+      var edNode = t.getAttribute("data-editstop") ? t :
+        (t.parentNode && t.parentNode.getAttribute && t.parentNode.getAttribute("data-editstop") ? t.parentNode : null);
+      if(edNode){
+        var ep = edNode.getAttribute("data-editstop").split("|"), ed = dayByDate(ep[0]), st = null, si;
+        if(!ed){ return; }
+        for(si=0;si<ed.stops.length;si++){ if(ed.stops[si].id === ep[1]){ st = ed.stops[si]; } }
+        if(!st){ return; }
+        var ebox = document.querySelector('[data-editday="' + ep[0] + '"]');
+        ebox.hidden = false;
+        ebox.setAttribute("data-editing", st.id);
+        findInput("stopTime|"+ep[0]).value = st.time || "";
+        findInput("stopTag|"+ep[0]).value = st.tag || "";
+        findInput("stopT|"+ep[0]).value = st.t || "";
+        findInput("stopN|"+ep[0]).value = st.n || "";
+        ebox.querySelector('[data-addstop]').textContent = "儲存修改";
+        ebox.querySelector('[data-cancelstop]').hidden = false;
+        var lis = document.querySelectorAll(".stop.editing"), li0;
+        for(li0=0;li0<lis.length;li0++){ lis[li0].className = "stop"; }
+        edNode.parentNode.className = "stop editing";
+        findInput("stopT|"+ep[0]).focus();
+        return;
+      }
+      if(t.getAttribute("data-cancelstop")){ renderDays(); return; }
       var open = t.getAttribute("data-openday");
       if(open){
         var box = document.querySelector('[data-editday="' + open + '"]');
@@ -1000,7 +1045,21 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         d.title = findInput("dayTitle|"+add).value;
         d.theme = findInput("dayTheme|"+add).value;
         var title = findInput("stopT|"+add).value;
-        if(title){
+        var editingId = document.querySelector('[data-editday="' + add + '"]').getAttribute("data-editing");
+        if(editingId){
+          var k2;
+          for(k2=0;k2<d.stops.length;k2++){
+            if(d.stops[k2].id === editingId){
+              if(!title){ d.stops.splice(k2, 1); break; }
+              d.stops[k2].time = findInput("stopTime|"+add).value;
+              d.stops[k2].t = title;
+              d.stops[k2].n = findInput("stopN|"+add).value;
+              d.stops[k2].tag = findInput("stopTag|"+add).value;
+              break;
+            }
+          }
+          d.stops.sort(function(a,b){ return (a.time||"99") < (b.time||"99") ? -1 : 1; });
+        } else if(title){
           d.stops.push({
             id: uid("s"),
             time: findInput("stopTime|"+add).value,
@@ -1458,7 +1517,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       card.appendChild(top);
 
       var ul = el("ul","wx-days");
-      for(k=0;k<days.length && k<7;k++){
+      for(k=0;k<days.length;k++){
         var date = days[k];
         var trip = cur.start && date >= cur.start && date <= cur.end;
         var lv = riskLevel(w.daily.wind_gusts_10m_max[k], w.daily.precipitation_sum[k]);
@@ -1478,6 +1537,9 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         ul.appendChild(li);
       }
       card.appendChild(ul);
+      if(cur.start && days.length && cur.start > days[days.length-1]){
+        card.appendChild(el("p","wx-msg","出發日還超過 10 天，預報範圍還沒涵蓋旅程日期；出發前 10 天內再回來看。"));
+      }
       host.appendChild(card);
     }
   }
@@ -1874,6 +1936,33 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       host.appendChild(row);
     }
   }
+  function fillTripEdit(){
+    $("eName").value = cur.name || "";
+    $("eStart").value = cur.start || "";
+    $("eEnd").value = cur.end || "";
+    $("eMsg").textContent = "改日期時，原本每天填好的行程會依日期保留。";
+  }
+  function applyTripEdit(){
+    var name = $("eName").value, start = $("eStart").value, end = $("eEnd").value, i;
+    if(!name){ $("eName").focus(); return; }
+    if(!start){ $("eStart").focus(); return; }
+    if(!end || end < start){ end = start; }
+    var dates = eachDate(start, end), keep = {}, days = [], lost = 0;
+    for(i=0;i<cur.days.length;i++){ keep[cur.days[i].date] = cur.days[i]; }
+    for(i=0;i<dates.length;i++){
+      days.push(keep[dates[i]] || { date: dates[i], title:"", theme:"", stops:[] });
+      delete keep[dates[i]];
+    }
+    for(var k in keep){ if(keep.hasOwnProperty(k) && keep[k].stops && keep[k].stops.length){ lost += keep[k].stops.length; } }
+    function commit(){
+      cur.name = name; cur.start = start; cur.end = end; cur.days = days;
+      saveTrips();
+      renderAll();
+      $("eMsg").textContent = "已儲存";
+    }
+    if(lost){ armed($("eSave"), "會刪掉 " + lost + " 個行程項目，確定?", commit); }
+    else { commit(); }
+  }
   function switchTrip(id){
     var t = findTrip(id);
     if(!t){ return; }
@@ -1884,6 +1973,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   }
   function initTrips(){
     $("tripSel").addEventListener("change", function(){ switchTrip($("tripSel").value); }, false);
+    $("eSave").addEventListener("click", applyTripEdit, false);
 
     $("tripList").addEventListener("click", function(ev){
       var t = ev.target;
@@ -2035,6 +2125,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     loadExpenses();
     renderDocs();
     renderTripList();
+    fillTripEdit();
     $("notes").value = Store.get(kNotes(cur.id)) || "";
     renderWxSpots();
     loadWeather(false);
