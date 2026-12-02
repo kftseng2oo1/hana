@@ -151,6 +151,9 @@ main{padding-top:22px}
 .wx-day .tmp{font-family:var(--mono);font-size:13px;flex:0 0 72px;text-align:right}
 .wx-day .dot2{flex:0 0 8px;height:8px;border-radius:50%}
 .wx-msg{font-size:13.5px;color:var(--ink-soft);padding:16px 18px}
+.wx-spots{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.wx-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:20px;padding:6px 6px 6px 12px;background:#FBFDFC}
+.wx-chip button{border:0;background:transparent;color:var(--ink-soft);font-size:16px;line-height:1;padding:2px 6px;cursor:pointer}
 
 /* forms */
 .field{margin:0 0 12px}
@@ -358,6 +361,16 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     </div>
     <p id="wxStamp" style="font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin:0 0 12px"></p>
     <div id="wxCards"></div>
+    <div class="card card-pad" style="margin-bottom:16px">
+      <h3 style="font-family:var(--serif);font-size:17px;margin:0 0 8px;font-weight:600">天氣地點</h3>
+      <div class="wx-spots" id="wxSpots"></div>
+      <div class="row2">
+        <input type="text" id="wxCity" placeholder="沖繩 / 那霸 / 京都 / Seoul">
+        <button class="btn" id="wxSearch" type="button" style="flex:0 0 auto">搜尋</button>
+      </div>
+      <ul class="geo" id="wxGeo"></ul>
+      <p class="note" id="wxPick">搜尋後點一下城市，就會加進這趟旅程的天氣。</p>
+    </div>
     <div class="warnbox">
       <b>風險等級是推估，不是官方颱風預報</b>
       等級由預報的最大陣風與雨量換算（陣風 ≥62 km/h 注意、≥88 警戒、≥118 km/h 已達颱風級風力）。實際颱風路徑與警報，一律以下方官方連結為準。
@@ -511,7 +524,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         </div>
       </div>
       <ul class="geo" id="geoList"></ul>
-      <p class="note" id="tPick">未選擇地點時，天氣頁只會顯示出發地。</p>
+      <p class="note" id="tPick">搜尋後點一下城市；沒選也沒關係，之後可在「天氣」頁加地點。</p>
       <button class="btn solid wide" id="tAdd" type="button" style="margin-top:12px">建立旅程</button>
     </div>
 
@@ -1234,6 +1247,142 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     }, false);
   }
 
+  /* ============ place search ============ */
+  /* 常用目的地：中文名稱直接對到座標，不必連網、也不怕地名搜尋不到 */
+  var PLACES = [
+    { k:["沖繩","沖縄","冲绳","那霸","那覇","okinawa","naha"], name:"沖繩・那霸", lat:26.2124, lon:127.6792 },
+    { k:["石垣","ishigaki"], name:"石垣島", lat:24.3448, lon:124.1572 },
+    { k:["宮古","miyako"], name:"宮古島", lat:24.8055, lon:125.2811 },
+    { k:["東京","tokyo"], name:"東京", lat:35.6895, lon:139.6917 },
+    { k:["大阪","osaka"], name:"大阪", lat:34.6937, lon:135.5023 },
+    { k:["京都","kyoto"], name:"京都", lat:35.0116, lon:135.7681 },
+    { k:["奈良","nara"], name:"奈良", lat:34.6851, lon:135.8048 },
+    { k:["神戶","神戸","kobe"], name:"神戶", lat:34.6901, lon:135.1956 },
+    { k:["名古屋","nagoya"], name:"名古屋", lat:35.1815, lon:136.9066 },
+    { k:["福岡","fukuoka"], name:"福岡", lat:33.5902, lon:130.4017 },
+    { k:["熊本","kumamoto"], name:"熊本", lat:32.8031, lon:130.7079 },
+    { k:["鹿兒島","鹿児島","kagoshima"], name:"鹿兒島", lat:31.5966, lon:130.5571 },
+    { k:["札幌","北海道","sapporo","hokkaido"], name:"北海道・札幌", lat:43.0618, lon:141.3545 },
+    { k:["函館","hakodate"], name:"函館", lat:41.7687, lon:140.7288 },
+    { k:["仙台","sendai"], name:"仙台", lat:38.2682, lon:140.8694 },
+    { k:["廣島","広島","hiroshima"], name:"廣島", lat:34.3853, lon:132.4553 },
+    { k:["高松","takamatsu"], name:"高松", lat:34.3401, lon:134.0434 },
+    { k:["首爾","首尔","서울","seoul"], name:"首爾", lat:37.5665, lon:126.9780 },
+    { k:["釜山","부산","busan"], name:"釜山", lat:35.1796, lon:129.0756 },
+    { k:["濟州","济州","제주","jeju"], name:"濟州", lat:33.4996, lon:126.5312 }
+  ];
+  function presetFor(text){
+    var q = String(text || "").toLowerCase(), i, j;
+    if(!q){ return null; }
+    for(i=0;i<PLACES.length;i++){
+      for(j=0;j<PLACES[i].k.length;j++){
+        if(q.indexOf(PLACES[i].k[j]) >= 0){ return PLACES[i]; }
+      }
+    }
+    return null;
+  }
+  /* 回傳 [{name, sub, lat, lon}]，常用地點優先，再查 Open-Meteo（繁體字查不到時改用日文字形再查一次） */
+  function searchPlaces(q){
+    var out = [], pre = presetFor(q);
+    if(pre){ out.push({ name: pre.name, sub:"常用地點", lat: pre.lat, lon: pre.lon }); }
+    if(!window.fetch || !window.Promise){ return { then:function(f){ f(out); return { "catch":function(){} }; } }; }
+    function ask(name){
+      return window.fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=zh&name=" + encodeURIComponent(name))
+        .then(function(r){ return r.json(); })
+        .then(function(j){ return j && j.results ? j.results : []; })["catch"](function(){ return []; });
+    }
+    var alt = q.replace(/繩/g,"縄").replace(/霸/g,"覇").replace(/廣/g,"広").replace(/兒/g,"児");
+    return ask(q).then(function(res){
+      if(res.length || alt === q){ return res; }
+      return ask(alt);
+    }).then(function(res){
+      var i;
+      for(i=0;i<res.length;i++){
+        out.push({ name: res[i].name, sub: (res[i].admin1 ? res[i].admin1 + " ・ " : "") + (res[i].country || ""),
+          lat: res[i].latitude, lon: res[i].longitude });
+      }
+      return out;
+    });
+  }
+  function fillGeoList(list, items, onPick){
+    var i;
+    list.innerHTML = "";
+    for(i=0;i<items.length;i++){
+      (function(r0){
+        var li = document.createElement("li");
+        li.appendChild(document.createTextNode(r0.name));
+        li.appendChild(el("small", null, r0.sub || ""));
+        li.addEventListener("click", function(){ list.innerHTML = ""; onPick(r0); }, false);
+        list.appendChild(li);
+      })(items[i]);
+    }
+  }
+  var TPE_SPOT = { name:"台北・桃園機場", lat:25.0777, lon:121.2328 };
+  function isHome(sp){ return sp && Math.abs(sp.lat - TPE_SPOT.lat) < 0.3 && Math.abs(sp.lon - TPE_SPOT.lon) < 0.3; }
+  /* 舊旅程若只有台灣地點，依旅程名稱／目的地自動補上旅遊地 */
+  function ensureDestSpot(t){
+    var wx = t.wx || [], i;
+    for(i=0;i<wx.length;i++){ if(!isHome(wx[i])){ return false; } }
+    var pre = presetFor((t.dest || "") + " " + (t.name || ""));
+    if(!pre){ return false; }
+    wx.unshift({ name: pre.name, lat: pre.lat, lon: pre.lon });
+    t.wx = wx;
+    if(!t.dest){ t.dest = pre.name; }
+    return true;
+  }
+  function renderWxSpots(){
+    var host = $("wxSpots"), wx = cur.wx || [], i;
+    host.innerHTML = "";
+    if(!wx.length){ host.appendChild(el("span","note","尚未設定地點")); return; }
+    for(i=0;i<wx.length;i++){
+      var c = el("span","wx-chip", wx[i].name);
+      var x = el("button", null, "×");
+      x.type = "button";
+      x.setAttribute("data-delwx", String(i));
+      x.setAttribute("aria-label","移除 " + wx[i].name);
+      c.appendChild(x);
+      host.appendChild(c);
+    }
+  }
+  function setWxSpots(wx){
+    cur.wx = wx;
+    saveTrips();
+    Store.del(kWx(cur.id));
+    renderWxSpots();
+    loadWeather(true);
+  }
+  function initWxSpots(){
+    $("wxSearch").addEventListener("click", function(){
+      var q = $("wxCity").value.replace(/^\s+|\s+$/g,"");
+      if(!q){ $("wxCity").focus(); return; }
+      $("wxPick").textContent = "搜尋中…";
+      searchPlaces(q).then(function(items){
+        if(!items.length){ $("wxPick").textContent = "找不到這個地點，換個寫法試試（例：Naha、Kyoto）。"; return; }
+        $("wxPick").textContent = "點一下加入：";
+        fillGeoList($("wxGeo"), items, function(r0){
+          var wx = (cur.wx || []).slice(), i;
+          for(i=0;i<wx.length;i++){
+            if(Math.abs(wx[i].lat - r0.lat) < 0.05 && Math.abs(wx[i].lon - r0.lon) < 0.05){
+              $("wxPick").textContent = r0.name + " 已經在清單裡了。"; return;
+            }
+          }
+          wx.unshift({ name: r0.name, lat: r0.lat, lon: r0.lon });
+          if(!cur.dest){ cur.dest = r0.name; }
+          $("wxCity").value = "";
+          $("wxPick").textContent = "已加入：" + r0.name;
+          setWxSpots(wx);
+        });
+      });
+    }, false);
+    $("wxSpots").addEventListener("click", function(ev){
+      var t = ev.target, idx = t && t.getAttribute ? t.getAttribute("data-delwx") : null;
+      if(idx === null){ return; }
+      var wx = (cur.wx || []).slice();
+      wx.splice(parseInt(idx, 10), 1);
+      setWxSpots(wx);
+    }, false);
+  }
+
   /* ============ weather ============ */
   var WMO = {
     0:"晴", 1:"大致晴朗", 2:"多雲時晴", 3:"陰天", 45:"有霧", 48:"霧凇",
@@ -1266,7 +1415,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     host.innerHTML = "";
     if(!spots.length){
       var b0 = el("div","wx-card");
-      b0.appendChild(el("p","wx-msg","這趟旅程還沒設定天氣地點。到「旅程」頁編輯或新增旅程時搜尋城市即可。"));
+      b0.appendChild(el("p","wx-msg","這趟旅程還沒設定天氣地點，在下方「天氣地點」搜尋城市加入即可。"));
       host.appendChild(b0);
       $("wxStamp").textContent = "";
       return;
@@ -1762,28 +1911,15 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       var q = $("tCity").value, list = $("geoList");
       list.innerHTML = "";
       if(!q){ $("tCity").focus(); return; }
-      if(!window.fetch){ $("tPick").textContent = "此瀏覽器無法搜尋地點，可略過天氣設定。"; return; }
       $("tPick").textContent = "搜尋中…";
-      window.fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=zh&name=" + encodeURIComponent(q))
-        .then(function(r){ return r.json(); })
-        .then(function(j){
-          var res = j && j.results ? j.results : [], i;
-          if(!res.length){ $("tPick").textContent = "找不到這個地點，換個寫法試試。"; return; }
-          $("tPick").textContent = "點一下選擇目的地：";
-          for(i=0;i<res.length;i++){
-            (function(r0){
-              var li = document.createElement("li");
-              li.appendChild(document.createTextNode(r0.name));
-              li.appendChild(el("small", null, (r0.admin1 ? r0.admin1 + " ・ " : "") + (r0.country || "")));
-              li.addEventListener("click", function(){
-                geoPick = { name: r0.name, lat: r0.latitude, lon: r0.longitude };
-                $("tPick").textContent = "已選：" + r0.name + "（" + r0.latitude.toFixed(2) + ", " + r0.longitude.toFixed(2) + "）";
-                list.innerHTML = "";
-              }, false);
-              list.appendChild(li);
-            })(res[i]);
-          }
-        })["catch"](function(){ $("tPick").textContent = "搜尋失敗，稍後再試，或先略過天氣設定。"; });
+      searchPlaces(q).then(function(items){
+        if(!items.length){ $("tPick").textContent = "找不到這個地點，換個寫法試試（例：Naha、Kyoto）。"; return; }
+        $("tPick").textContent = "點一下選擇目的地：";
+        fillGeoList(list, items, function(r0){
+          geoPick = { name: r0.name, lat: r0.lat, lon: r0.lon };
+          $("tPick").textContent = "已選：" + r0.name + "（" + r0.lat.toFixed(2) + ", " + r0.lon.toFixed(2) + "）";
+        });
+      });
     }, false);
 
     $("tAdd").addEventListener("click", function(){
@@ -1794,8 +1930,12 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       var dates = eachDate(start, end), days = [], i;
       for(i=0;i<dates.length;i++){ days.push({ date: dates[i], title:"", theme:"", stops:[] }); }
       var wx = [];
+      if(!geoPick){
+        var pre = presetFor($("tCity").value + " " + name);
+        if(pre){ geoPick = { name: pre.name, lat: pre.lat, lon: pre.lon }; }
+      }
       if(geoPick){ wx.push({ name: geoPick.name, lat: geoPick.lat, lon: geoPick.lon }); }
-      wx.push({ name:"台北・桃園機場", lat:25.0777, lon:121.2328 });
+      wx.push({ name: TPE_SPOT.name, lat: TPE_SPOT.lat, lon: TPE_SPOT.lon });
       var t = {
         id: uid("t"), name: name, dest: geoPick ? geoPick.name : "", start: start, end: end,
         addr:"", hotel:{ name:"", note:"" }, flights:[], days: days, routes:[], wx: wx, custom:[]
@@ -1804,7 +1944,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       saveTrips();
       $("tName").value = ""; $("tCity").value = ""; $("tStart").value = ""; $("tEnd").value = "";
       $("geoList").innerHTML = "";
-      $("tPick").textContent = "未選擇地點時，天氣頁只會顯示出發地。";
+      $("tPick").textContent = "搜尋後點一下城市；沒選也沒關係，之後可在「天氣」頁加地點。";
       geoPick = null;
       switchTrip(t.id);
     }, false);
@@ -1884,6 +2024,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
 
   /* ============ render all ============ */
   function renderAll(){
+    if(ensureDestSpot(cur)){ saveTrips(); Store.del(kWx(cur.id)); }
     state = getJSON(kCheck(cur.id), {});
     renderHeader();
     renderDays();
@@ -1895,6 +2036,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     renderDocs();
     renderTripList();
     $("notes").value = Store.get(kNotes(cur.id)) || "";
+    renderWxSpots();
     loadWeather(false);
   }
 
@@ -1938,6 +2080,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   initChecklist();
   initTrips();
   $("wxRefresh").addEventListener("click", function(){ loadWeather(true); }, false);
+  initWxSpots();
   bindKey($("notes"), function(){ return kNotes(cur.id); }, $("notesSaved"));
   renderAll();
 })();

@@ -1,6 +1,6 @@
 /* 沖繩備忘錄 — service worker
    改版時把 VERSION 加一，舊快取會自動清掉 */
-var VERSION = "oki-memo-v1";
+var VERSION = "oki-memo-v2";
 var SHELL = [
   "./",
   "./index.html",
