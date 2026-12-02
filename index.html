@@ -378,14 +378,8 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     </div>
     <div class="card card-pad">
       <h3 style="font-family:var(--serif);font-size:17px;margin:0 0 4px;font-weight:600">官方即時資訊</h3>
-      <div class="links" style="border-top:0;padding-top:8px;margin-top:4px">
-        <a href="https://www.cwa.gov.tw/V8/C/P/Typhoon/TY_NEWS.html" target="_blank" rel="noopener noreferrer">中央氣象署 颱風消息</a>
-        <a href="https://www.cwa.gov.tw/V8/C/P/Typhoon/TY_WARN.html" target="_blank" rel="noopener noreferrer">中央氣象署 颱風警報</a>
-        <a href="https://www.jma.go.jp/bosai/map.html#contents=typhoon" target="_blank" rel="noopener noreferrer">日本気象庁 台風情報</a>
-        <a href="https://www.flypeach.com/tw/news/typhoon" target="_blank" rel="noopener noreferrer">樂桃 颱風應對說明</a>
-        <a href="https://www.flypeach.com/tw/lm/flightstatus" target="_blank" rel="noopener noreferrer">樂桃 航班動態查詢</a>
-      </div>
-      <p class="note" style="margin-top:12px">颱風消息每 6 小時更新。若航班取消或大幅延誤，樂桃不分票種都可免手續費改期或退票。</p>
+      <div class="links" id="wxLinks" style="border-top:0;padding-top:8px;margin-top:4px"></div>
+      <p class="note" id="wxLinkNote" style="margin-top:12px"></p>
     </div>
     <p class="note" style="text-align:center">預報資料來源：Open-Meteo</p>
   </section>
@@ -413,8 +407,6 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         <div class="field"><label>幣別</label>
           <select id="expCur">
             <option value="JPY">日幣 ¥</option>
-            <option value="TWD">台幣 NT$</option>
-            <option value="USD">美元 US$</option>
           </select>
         </div>
       </div>
@@ -432,11 +424,12 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     </div>
     <div class="card card-pad">
       <div class="row2">
-        <div class="field"><label>1 JPY = ? TWD</label><input type="number" id="rate" step="0.0001" inputmode="decimal"></div>
-        <div class="field"><label>1 USD = ? JPY</label><input type="number" id="rateUsd" step="0.01" inputmode="decimal"></div>
+        <div class="field"><label id="rateLab">1 JPY = ? TWD</label><input type="number" id="rate" step="0.0001" inputmode="decimal"></div>
+        <div class="field"><label id="rateUsdLab">1 USD = ? JPY</label><input type="number" id="rateUsd" step="0.01" inputmode="decimal"></div>
       </div>
-      <div class="field"><label>本次旅程預算 JPY（可留空）</label><input type="number" id="budget" inputmode="numeric" placeholder="80000"></div>
-      <p class="note">三種幣別都會換算成日幣統計。匯率共用，預算與紀錄各旅程分開。</p>
+      <div class="field"><label id="budgetLab">本次旅程預算 JPY（可留空）</label><input type="number" id="budget" inputmode="numeric" placeholder="80000"></div>
+      <button class="btn wide" id="rateFetch" type="button">抓今日匯率</button>
+      <p class="note" id="rateNote" style="margin-top:10px">三種幣別都會換算成當地幣別統計。匯率依幣別記住，預算與紀錄各旅程分開。</p>
     </div>
     <div id="expList"></div>
   </section>
@@ -478,7 +471,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     <div class="card card-pad info">
       <h3>遇到狀況</h3>
       <ul>
-        <li>日本：報警 110 ・ 救護與消防 119</li>
+        <li id="sosLocal">日本：報警 110 ・ 救護與消防 119</li>
         <li>護照遺失：先向當地警局報案取得證明，再聯繫我國駐外館處</li>
         <li>外交部旅外國人急難救助專線（自國外撥）：+886-800-085-095</li>
       </ul>
@@ -518,8 +511,11 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         <div class="field"><label>出發日</label><input type="date" id="eStart"></div>
         <div class="field"><label>回程日</label><input type="date" id="eEnd"></div>
       </div>
+      <div class="field"><label>當地幣別</label><select id="eCcy"></select></div>
       <p class="note" id="eMsg">改日期時，原本每天填好的行程會依日期保留。</p>
       <button class="btn solid wide" id="eSave" type="button" style="margin-top:12px">儲存修改</button>
+      <button class="btn wide" id="eShare" type="button" style="margin-top:8px">分享這趟旅程給家人</button>
+      <p class="note" id="shareMsg">對方打開連結就能把行程、航班、住宿、交通加進自己的 App；花費、證件與隨手記不會分享出去。</p>
     </div>
 
     <div class="sec-head gap"><h2>新增旅程</h2><span>NEW</span></div>
@@ -547,7 +543,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         <label class="btn" for="impJson" style="display:inline-block">匯入 JSON</label>
         <input type="file" id="impJson" accept="application/json,.json" style="display:none">
       </div>
-      <p class="note" style="margin-top:10px">匯出內容包含所有旅程、清單、花費與隨手記；證件照片因體積較大不含在內。匯入會以同名檔案的內容取代目前資料。</p>
+      <p class="note" style="margin-top:10px">匯出內容包含所有旅程、清單、花費與隨手記；證件照片因體積較大不含在內。匯入時同一趟旅程會更新，其他旅程保留，不會整個蓋掉。</p>
       <p class="saved" id="ioSaved"></p>
     </div>
   </section>
@@ -1309,26 +1305,33 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   /* ============ place search ============ */
   /* 常用目的地：中文名稱直接對到座標，不必連網、也不怕地名搜尋不到 */
   var PLACES = [
-    { k:["沖繩","沖縄","冲绳","那霸","那覇","okinawa","naha"], name:"沖繩・那霸", lat:26.2124, lon:127.6792 },
-    { k:["石垣","ishigaki"], name:"石垣島", lat:24.3448, lon:124.1572 },
-    { k:["宮古","miyako"], name:"宮古島", lat:24.8055, lon:125.2811 },
-    { k:["東京","tokyo"], name:"東京", lat:35.6895, lon:139.6917 },
-    { k:["大阪","osaka"], name:"大阪", lat:34.6937, lon:135.5023 },
-    { k:["京都","kyoto"], name:"京都", lat:35.0116, lon:135.7681 },
-    { k:["奈良","nara"], name:"奈良", lat:34.6851, lon:135.8048 },
-    { k:["神戶","神戸","kobe"], name:"神戶", lat:34.6901, lon:135.1956 },
-    { k:["名古屋","nagoya"], name:"名古屋", lat:35.1815, lon:136.9066 },
-    { k:["福岡","fukuoka"], name:"福岡", lat:33.5902, lon:130.4017 },
-    { k:["熊本","kumamoto"], name:"熊本", lat:32.8031, lon:130.7079 },
-    { k:["鹿兒島","鹿児島","kagoshima"], name:"鹿兒島", lat:31.5966, lon:130.5571 },
-    { k:["札幌","北海道","sapporo","hokkaido"], name:"北海道・札幌", lat:43.0618, lon:141.3545 },
-    { k:["函館","hakodate"], name:"函館", lat:41.7687, lon:140.7288 },
-    { k:["仙台","sendai"], name:"仙台", lat:38.2682, lon:140.8694 },
-    { k:["廣島","広島","hiroshima"], name:"廣島", lat:34.3853, lon:132.4553 },
-    { k:["高松","takamatsu"], name:"高松", lat:34.3401, lon:134.0434 },
-    { k:["首爾","首尔","서울","seoul"], name:"首爾", lat:37.5665, lon:126.9780 },
-    { k:["釜山","부산","busan"], name:"釜山", lat:35.1796, lon:129.0756 },
-    { k:["濟州","济州","제주","jeju"], name:"濟州", lat:33.4996, lon:126.5312 }
+    { k:["沖繩","沖縄","冲绳","那霸","那覇","okinawa","naha"], name:"沖繩・那霸", cc:"JP", lat:26.2124, lon:127.6792 },
+    { k:["石垣","ishigaki"], name:"石垣島", cc:"JP", lat:24.3448, lon:124.1572 },
+    { k:["宮古","miyako"], name:"宮古島", cc:"JP", lat:24.8055, lon:125.2811 },
+    { k:["東京","tokyo"], name:"東京", cc:"JP", lat:35.6895, lon:139.6917 },
+    { k:["大阪","osaka"], name:"大阪", cc:"JP", lat:34.6937, lon:135.5023 },
+    { k:["京都","kyoto"], name:"京都", cc:"JP", lat:35.0116, lon:135.7681 },
+    { k:["奈良","nara"], name:"奈良", cc:"JP", lat:34.6851, lon:135.8048 },
+    { k:["神戶","神戸","kobe"], name:"神戶", cc:"JP", lat:34.6901, lon:135.1956 },
+    { k:["名古屋","nagoya"], name:"名古屋", cc:"JP", lat:35.1815, lon:136.9066 },
+    { k:["福岡","fukuoka"], name:"福岡", cc:"JP", lat:33.5902, lon:130.4017 },
+    { k:["熊本","kumamoto"], name:"熊本", cc:"JP", lat:32.8031, lon:130.7079 },
+    { k:["鹿兒島","鹿児島","kagoshima"], name:"鹿兒島", cc:"JP", lat:31.5966, lon:130.5571 },
+    { k:["札幌","北海道","sapporo","hokkaido"], name:"北海道・札幌", cc:"JP", lat:43.0618, lon:141.3545 },
+    { k:["函館","hakodate"], name:"函館", cc:"JP", lat:41.7687, lon:140.7288 },
+    { k:["仙台","sendai"], name:"仙台", cc:"JP", lat:38.2682, lon:140.8694 },
+    { k:["廣島","広島","hiroshima"], name:"廣島", cc:"JP", lat:34.3853, lon:132.4553 },
+    { k:["高松","takamatsu"], name:"高松", cc:"JP", lat:34.3401, lon:134.0434 },
+    { k:["曼谷","bangkok"], name:"曼谷", cc:"TH", lat:13.7563, lon:100.5018 },
+    { k:["清邁","chiang mai"], name:"清邁", cc:"TH", lat:18.7883, lon:98.9853 },
+    { k:["香港","hong kong"], name:"香港", cc:"HK", lat:22.3193, lon:114.1694 },
+    { k:["澳門","macau","macao"], name:"澳門", cc:"MO", lat:22.1987, lon:113.5439 },
+    { k:["新加坡","singapore"], name:"新加坡", cc:"SG", lat:1.3521, lon:103.8198 },
+    { k:["峴港","岘港","da nang"], name:"峴港", cc:"VN", lat:16.0544, lon:108.2022 },
+    { k:["胡志明","ho chi minh"], name:"胡志明市", cc:"VN", lat:10.8231, lon:106.6297 },
+    { k:["首爾","首尔","서울","seoul"], name:"首爾", cc:"KR", lat:37.5665, lon:126.9780 },
+    { k:["釜山","부산","busan"], name:"釜山", cc:"KR", lat:35.1796, lon:129.0756 },
+    { k:["濟州","济州","제주","jeju"], name:"濟州", cc:"KR", lat:33.4996, lon:126.5312 }
   ];
   function presetFor(text){
     var q = String(text || "").toLowerCase(), i, j;
@@ -1343,7 +1346,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   /* 回傳 [{name, sub, lat, lon}]，常用地點優先，再查 Open-Meteo（繁體字查不到時改用日文字形再查一次） */
   function searchPlaces(q){
     var out = [], pre = presetFor(q);
-    if(pre){ out.push({ name: pre.name, sub:"常用地點", lat: pre.lat, lon: pre.lon }); }
+    if(pre){ out.push({ name: pre.name, sub:"常用地點", lat: pre.lat, lon: pre.lon, cc: pre.cc }); }
     if(!window.fetch || !window.Promise){ return { then:function(f){ f(out); return { "catch":function(){} }; } }; }
     function ask(name){
       return window.fetch("https://geocoding-api.open-meteo.com/v1/search?count=5&language=zh&name=" + encodeURIComponent(name))
@@ -1358,7 +1361,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       var i;
       for(i=0;i<res.length;i++){
         out.push({ name: res[i].name, sub: (res[i].admin1 ? res[i].admin1 + " ・ " : "") + (res[i].country || ""),
-          lat: res[i].latitude, lon: res[i].longitude });
+          lat: res[i].latitude, lon: res[i].longitude, cc: res[i].country_code || "" });
       }
       return out;
     });
@@ -1376,6 +1379,72 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       })(items[i]);
     }
   }
+  /* 依目的地國家切換急難電話、幣別與官方連結 */
+  var COUNTRY = {
+    JP:{ n:"日本", ccy:"JPY", sos:"報警 110 ・ 救護與消防 119",
+         links:[{ t:"日本気象庁 台風情報", u:"https://www.jma.go.jp/bosai/map.html#contents=typhoon" }] },
+    KR:{ n:"韓國", ccy:"KRW", sos:"報警 112 ・ 救護與消防 119 ・ 旅遊諮詢 1330（有中文）",
+         links:[{ t:"韓國氣象廳 颱風資訊", u:"https://www.weather.go.kr/w/typhoon/report.do" }] },
+    TH:{ n:"泰國", ccy:"THB", sos:"報警 191 ・ 救護 1669 ・ 觀光警察 1155", links:[] },
+    VN:{ n:"越南", ccy:"VND", sos:"報警 113 ・ 消防 114 ・ 救護 115", links:[] },
+    HK:{ n:"香港", ccy:"HKD", sos:"報警、救護與消防 999",
+         links:[{ t:"香港天文台 熱帶氣旋", u:"https://www.hko.gov.hk/tc/wxinfo/currwx/tc_pos.htm" }] },
+    MO:{ n:"澳門", ccy:"MOP", sos:"報警、救護與消防 999", links:[] },
+    SG:{ n:"新加坡", ccy:"SGD", sos:"報警 999 ・ 救護與消防 995", links:[] },
+    CN:{ n:"中國大陸", ccy:"CNY", sos:"報警 110 ・ 救護 120 ・ 消防 119", links:[] },
+    US:{ n:"美國", ccy:"USD", sos:"報警、救護與消防 911", links:[] }
+  };
+  var EURO = "AT BE CY DE EE ES FI FR GR HR IE IT LT LU LV MT NL PT SI SK";
+  var CCYS = [
+    { c:"JPY", n:"日幣", s:"¥" }, { c:"KRW", n:"韓元", s:"₩" }, { c:"THB", n:"泰銖", s:"฿" },
+    { c:"VND", n:"越南盾", s:"₫" }, { c:"HKD", n:"港幣", s:"HK$" }, { c:"MOP", n:"澳門幣", s:"MOP$" },
+    { c:"SGD", n:"新幣", s:"S$" }, { c:"CNY", n:"人民幣", s:"CN¥" }, { c:"EUR", n:"歐元", s:"€" },
+    { c:"GBP", n:"英鎊", s:"£" }, { c:"USD", n:"美元", s:"US$" }, { c:"TWD", n:"台幣", s:"NT$" }
+  ];
+  function ccyInfo(c){ var i; for(i=0;i<CCYS.length;i++){ if(CCYS[i].c === c){ return CCYS[i]; } } return { c:c, n:c, s:c+" " }; }
+  function tripCountry(t){
+    var wx = t.wx || [], i;
+    for(i=0;i<wx.length;i++){ if(!isHome(wx[i]) && wx[i].cc){ return String(wx[i].cc).toUpperCase(); } }
+    var pre = presetFor((t.dest || "") + " " + (t.name || ""));
+    if(pre){ return pre.cc; }
+    for(i=0;i<wx.length;i++){ if(!isHome(wx[i])){ var p2 = presetFor(wx[i].name); if(p2){ return p2.cc; } } }
+    return "";
+  }
+  function tripCcy(t){
+    if(t.ccy){ return t.ccy; }
+    var cc = tripCountry(t);
+    if(COUNTRY[cc]){ return COUNTRY[cc].ccy; }
+    if(cc && EURO.indexOf(cc) >= 0){ return "EUR"; }
+    if(cc === "GB"){ return "GBP"; }
+    return cc ? "USD" : "JPY";
+  }
+  function renderLocale(){
+    var cc = tripCountry(cur), prof = COUNTRY[cc];
+    $("sosLocal").textContent = prof ? (prof.n + "：" + prof.sos)
+      : "當地緊急電話：出發前先查好（歐盟多數國家為 112）";
+    var host = $("wxLinks"), links = [
+      { t:"中央氣象署 颱風消息", u:"https://www.cwa.gov.tw/V8/C/P/Typhoon/TY_NEWS.html" },
+      { t:"中央氣象署 颱風警報", u:"https://www.cwa.gov.tw/V8/C/P/Typhoon/TY_WARN.html" }
+    ], i, peach = false;
+    if(prof){ links = links.concat(prof.links); }
+    for(i=0;i<(cur.flights || []).length;i++){
+      if(/樂桃|peach|^mm/i.test((cur.flights[i].air || "") + " " + (cur.flights[i].no || ""))){ peach = true; }
+      if(/^mm\d/i.test(cur.flights[i].no || "")){ peach = true; }
+    }
+    if(peach){
+      links.push({ t:"樂桃 颱風應對說明", u:"https://www.flypeach.com/tw/news/typhoon" });
+      links.push({ t:"樂桃 航班動態查詢", u:"https://www.flypeach.com/tw/lm/flightstatus" });
+    }
+    host.innerHTML = "";
+    for(i=0;i<links.length;i++){
+      var a = el("a", null, links[i].t);
+      a.href = links[i].u; a.target = "_blank"; a.rel = "noopener noreferrer";
+      host.appendChild(a);
+    }
+    $("wxLinkNote").textContent = "颱風消息每 6 小時更新。" + (peach
+      ? "若航班取消或大幅延誤，樂桃不分票種都可免手續費改期或退票。"
+      : "航班異動請以航空公司官網或 App 公告為準。");
+  }
   var TPE_SPOT = { name:"台北・桃園機場", lat:25.0777, lon:121.2328 };
   function isHome(sp){ return sp && Math.abs(sp.lat - TPE_SPOT.lat) < 0.3 && Math.abs(sp.lon - TPE_SPOT.lon) < 0.3; }
   /* 舊旅程若只有台灣地點，依旅程名稱／目的地自動補上旅遊地 */
@@ -1384,7 +1453,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     for(i=0;i<wx.length;i++){ if(!isHome(wx[i])){ return false; } }
     var pre = presetFor((t.dest || "") + " " + (t.name || ""));
     if(!pre){ return false; }
-    wx.unshift({ name: pre.name, lat: pre.lat, lon: pre.lon });
+    wx.unshift({ name: pre.name, lat: pre.lat, lon: pre.lon, cc: pre.cc });
     t.wx = wx;
     if(!t.dest){ t.dest = pre.name; }
     return true;
@@ -1408,6 +1477,9 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     saveTrips();
     Store.del(kWx(cur.id));
     renderWxSpots();
+    renderLocale();
+    loadExpenses();
+    fillTripEdit();
     loadWeather(true);
   }
   function initWxSpots(){
@@ -1425,7 +1497,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
               $("wxPick").textContent = r0.name + " 已經在清單裡了。"; return;
             }
           }
-          wx.unshift({ name: r0.name, lat: r0.lat, lon: r0.lon });
+          wx.unshift({ name: r0.name, lat: r0.lat, lon: r0.lon, cc: r0.cc || "" });
           if(!cur.dest){ cur.dest = r0.name; }
           $("wxCity").value = "";
           $("wxPick").textContent = "已加入：" + r0.name;
@@ -1516,6 +1588,12 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       top.appendChild(el("span","risk " + RISK[worst].cls, RISK[worst].lab));
       card.appendChild(top);
 
+      var onTrip = cur.start && todayStr() >= cur.start && todayStr() <= cur.end;
+      if(onTrip && isHome(spot) && spots.length > 1 && dayDiff(todayStr(), cur.end) > 1){
+        card.appendChild(el("p","wx-msg","旅程進行中，台灣只顯示即時天氣；回程前一天會恢復完整預報。"));
+        host.appendChild(card);
+        continue;
+      }
       var ul = el("ul","wx-days");
       for(k=0;k<days.length;k++){
         var date = days[k];
@@ -1579,15 +1657,43 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   }
 
   /* ============ expenses ============ */
-  var CURSYM = { JPY:"¥", TWD:"NT$", USD:"US$" };
+  var LOC = "JPY";
+  function sym(c){ return ccyInfo(c).s; }
+  function rateKey(c){ return c === "JPY" ? K.rate : (P + "rate." + c); }
+  function rateUsdKey(c){ return c === "JPY" ? K.rateUsd : (P + "rateusd." + c); }
+  var RATE_DEF = { JPY:["0.21","150"], KRW:["0.023","1400"], THB:["0.9","35"], VND:["0.0012","25000"],
+    HKD:["4.1","7.8"], MOP:["4","8"], SGD:["24","1.35"], CNY:["4.4","7.2"], EUR:["35","0.92"], GBP:["41","0.79"], USD:["32","1"], TWD:["1","32"] };
   function rates(){
     return { jt: parseFloat($("rate").value) || 0, uj: parseFloat($("rateUsd").value) || 0 };
   }
+  /* 換算成當地幣別（函式名稱沿用 toJpy） */
   function toJpy(e, r){
     var c = e.u || "JPY";
+    if(c === LOC){ return e.a; }
     if(c === "TWD"){ return r.jt ? e.a / r.jt : 0; }
     if(c === "USD"){ return r.uj ? e.a * r.uj : 0; }
-    return e.a;
+    return 0;
+  }
+  function fmtLoc(v){ return sym(LOC) + (LOC === "JPY" || LOC === "KRW" || LOC === "VND" ? money(v) : num(v)); }
+  function setupCurrency(){
+    LOC = tripCcy(cur);
+    $("rateLab").textContent = "1 " + LOC + " = ? TWD";
+    $("rateUsdLab").textContent = "1 USD = ? " + LOC;
+    $("budgetLab").textContent = "本次旅程預算 " + LOC + "（可留空）";
+    var d = RATE_DEF[LOC] || ["", ""];
+    $("rate").value = Store.get(rateKey(LOC)) || d[0];
+    $("rateUsd").value = Store.get(rateUsdKey(LOC)) || d[1];
+    var sel = $("expCur"), list = [LOC, "TWD", "USD"], seen = {}, i, last = Store.get(K.lastCur);
+    sel.innerHTML = "";
+    for(i=0;i<list.length;i++){
+      if(seen[list[i]]){ continue; }
+      seen[list[i]] = 1;
+      var o = document.createElement("option");
+      o.value = list[i];
+      o.textContent = ccyInfo(list[i]).n + " " + sym(list[i]);
+      sel.appendChild(o);
+    }
+    sel.value = seen[last] ? last : LOC;
   }
   function renderExpenses(){
     var r = rates(), budget = parseFloat($("budget").value) || 0;
@@ -1599,13 +1705,13 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       if(!byDay[e.d]){ byDay[e.d] = []; }
       byDay[e.d].push(e);
     }
-    $("sumJpy").textContent = "¥" + money(total);
-    $("sumTwd").textContent = r.jt ? ("約 NT$" + money(total * r.jt)) : "填 JPY→TWD 匯率後換算";
-    $("sumUsd").textContent = r.uj ? ("約 US$" + num(total / r.uj)) : "填 USD→JPY 匯率後換算";
+    $("sumJpy").textContent = fmtLoc(total);
+    $("sumTwd").textContent = LOC === "TWD" ? "" : (r.jt ? ("約 NT$" + money(total * r.jt)) : "填 " + LOC + "→TWD 匯率後換算");
+    $("sumUsd").textContent = LOC === "USD" ? "" : (r.uj ? ("約 US$" + num(total / r.uj)) : "填 USD→" + LOC + " 匯率後換算");
     $("cntLabel").textContent = expenses.length + " 筆";
     if(budget > 0){
       var left = budget - total;
-      $("budgetLeft").textContent = left >= 0 ? ("剩 ¥" + money(left)) : ("超支 ¥" + money(-left));
+      $("budgetLeft").textContent = left >= 0 ? ("剩 " + fmtLoc(left)) : ("超支 " + fmtLoc(-left));
       $("budgetLeft").style.color = left >= 0 ? "" : "#E04E2A";
     } else {
       $("budgetLeft").textContent = "未設預算";
@@ -1627,7 +1733,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       fill.style.background = CATS[i].c;
       tr.appendChild(fill);
       row.appendChild(tr);
-      row.appendChild(el("span","amt","¥" + money(v)));
+      row.appendChild(el("span","amt", fmtLoc(v)));
       bars.appendChild(row);
     }
     if(!expenses.length){ bars.appendChild(el("p","note","這趟旅程還沒有紀錄。")); }
@@ -1641,7 +1747,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     for(i=0;i<days.length;i++){
       var d = days[i], rows = byDay[d], dayTotal = 0, j2;
       for(j2=0;j2<rows.length;j2++){ dayTotal += toJpy(rows[j2], r); }
-      host.appendChild(el("p","exp-day", d + " ・ ¥" + money(dayTotal)));
+      host.appendChild(el("p","exp-day", d + " ・ " + fmtLoc(dayTotal)));
       for(j2=rows.length-1;j2>=0;j2--){
         var e2 = rows[j2], cur2 = e2.u || "JPY", jpy2 = toJpy(e2, r);
         var line = el("div","exp");
@@ -1651,11 +1757,11 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         var who = el("div","who");
         who.appendChild(el("b", null, e2.n || e2.c));
         var sub = e2.c;
-        if(cur2 !== "JPY"){ sub += " ・ ≈ ¥" + money(jpy2); }
-        else if(r.jt){ sub += " ・ 約 NT$" + money(jpy2 * r.jt); }
+        if(cur2 !== LOC){ sub += jpy2 ? (" ・ ≈ " + fmtLoc(jpy2)) : " ・ 未換算"; }
+        else if(r.jt && LOC !== "TWD"){ sub += " ・ 約 NT$" + money(jpy2 * r.jt); }
         who.appendChild(el("small", null, sub));
         line.appendChild(who);
-        line.appendChild(el("span","yen", CURSYM[cur2] + num(e2.a)));
+        line.appendChild(el("span","yen", sym(cur2) + num(e2.a)));
         var del = el("button","x","×");
         del.type = "button";
         del.setAttribute("data-delexp", e2.id);
@@ -1666,11 +1772,27 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     }
   }
   function initExpenses(){
-    $("rate").value = Store.get(K.rate) || "0.21";
-    $("rateUsd").value = Store.get(K.rateUsd) || "150";
-    $("expCur").value = Store.get(K.lastCur) || "JPY";
-    $("rate").addEventListener("input", function(){ Store.set(K.rate, $("rate").value); renderExpenses(); }, false);
-    $("rateUsd").addEventListener("input", function(){ Store.set(K.rateUsd, $("rateUsd").value); renderExpenses(); }, false);
+    $("rate").addEventListener("input", function(){ Store.set(rateKey(LOC), $("rate").value); renderExpenses(); }, false);
+    $("rateUsd").addEventListener("input", function(){ Store.set(rateUsdKey(LOC), $("rateUsd").value); renderExpenses(); }, false);
+    $("rateFetch").addEventListener("click", function(){
+      var btn = $("rateFetch");
+      if(!window.fetch){ return; }
+      btn.textContent = "抓取中…";
+      window.fetch("https://open.er-api.com/v6/latest/USD").then(function(r){ return r.json(); }).then(function(j){
+        var rt = j && j.rates, loc = rt && rt[LOC], twd = rt && rt.TWD;
+        if(!loc || !twd){ throw new Error("no"); }
+        $("rate").value = String(Math.round(twd / loc * 1e6) / 1e6);
+        $("rateUsd").value = String(Math.round(loc * 100) / 100);
+        Store.set(rateKey(LOC), $("rate").value);
+        Store.set(rateUsdKey(LOC), $("rateUsd").value);
+        btn.textContent = "抓今日匯率";
+        $("rateNote").textContent = "已更新為今日參考匯率（實際換匯會有價差）。";
+        renderExpenses();
+      })["catch"](function(){
+        btn.textContent = "抓今日匯率";
+        $("rateNote").textContent = "抓不到匯率，請確認網路，或手動輸入。";
+      });
+    }, false);
     $("budget").addEventListener("input", function(){ Store.set(kBudget(cur.id), $("budget").value); renderExpenses(); }, false);
 
     $("expAdd").addEventListener("click", function(){
@@ -1697,6 +1819,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     }, false);
   }
   function loadExpenses(){
+    setupCurrency();
     expenses = getJSON(kExp(cur.id), []);
     $("budget").value = Store.get(kBudget(cur.id)) || "";
     var t = todayStr();
@@ -1940,6 +2063,15 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     $("eName").value = cur.name || "";
     $("eStart").value = cur.start || "";
     $("eEnd").value = cur.end || "";
+    var sel = $("eCcy"), i0;
+    if(!sel.options.length){
+      for(i0=0;i0<CCYS.length;i0++){
+        var o0 = document.createElement("option");
+        o0.value = CCYS[i0].c; o0.textContent = CCYS[i0].n + " " + CCYS[i0].c;
+        sel.appendChild(o0);
+      }
+    }
+    sel.value = tripCcy(cur);
     $("eMsg").textContent = "改日期時，原本每天填好的行程會依日期保留。";
   }
   function applyTripEdit(){
@@ -1956,12 +2088,93 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     for(var k in keep){ if(keep.hasOwnProperty(k) && keep[k].stops && keep[k].stops.length){ lost += keep[k].stops.length; } }
     function commit(){
       cur.name = name; cur.start = start; cur.end = end; cur.days = days;
+      cur.ccy = $("eCcy").value;
       saveTrips();
       renderAll();
       $("eMsg").textContent = "已儲存";
     }
     if(lost){ armed($("eSave"), "會刪掉 " + lost + " 個行程項目，確定?", commit); }
     else { commit(); }
+  }
+  /* ============ share trip by link ============ */
+  function b64url(bytes){
+    var bin = "", i;
+    for(i=0;i<bytes.length;i++){ bin += String.fromCharCode(bytes[i]); }
+    return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function unb64url(str){
+    str = str.replace(/-/g,"+").replace(/_/g,"/");
+    while(str.length % 4){ str += "="; }
+    var bin = atob(str), out = new Uint8Array(bin.length), i;
+    for(i=0;i<bin.length;i++){ out[i] = bin.charCodeAt(i); }
+    return out;
+  }
+  function streamBytes(bytes, stream){
+    return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()
+      .then(function(b){ return new Uint8Array(b); });
+  }
+  function encodeTrip(t){
+    var raw = new TextEncoder().encode(JSON.stringify(t));
+    if(window.CompressionStream){
+      return streamBytes(raw, new CompressionStream("deflate-raw")).then(function(z){ return "z" + b64url(z); });
+    }
+    return Promise.resolve("j" + b64url(raw));
+  }
+  function decodeTrip(code){
+    var kind = code.charAt(0), bytes = unb64url(code.slice(1));
+    var p = kind === "z" ? streamBytes(bytes, new DecompressionStream("deflate-raw")) : Promise.resolve(bytes);
+    return p.then(function(b){ return JSON.parse(new TextDecoder().decode(b)); });
+  }
+  function shareTrip(){
+    if(!window.Promise || !window.TextEncoder){ $("shareMsg").textContent = "這個瀏覽器不支援分享連結，可改用下方「匯出 JSON」。"; return; }
+    var t = JSON.parse(JSON.stringify(cur));
+    encodeTrip(t).then(function(code){
+      var url = location.origin + location.pathname + "#trip=" + code;
+      var title = "旅遊備忘錄：" + cur.name;
+      if(navigator.share){
+        navigator.share({ title: title, url: url })["catch"](function(){});
+        return;
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){
+          $("shareMsg").textContent = "連結已複製，貼到 LINE 傳給家人即可。";
+        }, function(){ window.prompt("複製這個連結：", url); });
+      } else { window.prompt("複製這個連結：", url); }
+    })["catch"](function(){ $("shareMsg").textContent = "產生連結失敗，可改用「匯出 JSON」。"; });
+  }
+  function checkSharedTrip(){
+    var h = location.hash || "", m = h.match(/^#trip=([A-Za-z0-9_-]+)$/);
+    if(!m || !window.Promise || !window.TextDecoder){ return; }
+    function clearHash(){ try { history.replaceState(null, "", location.pathname + location.search); } catch(e){} }
+    decodeTrip(m[1]).then(function(t){
+      if(!t || !t.id || !t.name || !t.days){ throw new Error("bad"); }
+      var exist = findTrip(t.id);
+      var bar = el("div");
+      bar.id = "shareBar";
+      bar.style.cssText = "position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:61;border-radius:16px;padding:14px;background:#12312C;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(18,49,44,.28)";
+      bar.appendChild(el("div", null, (exist ? "收到更新的旅程「" : "收到旅程「") + t.name + "」，要" + (exist ? "更新" : "加入") + "嗎？"));
+      var row = el("div");
+      row.style.cssText = "display:flex;gap:8px;margin-top:10px";
+      var yes = el("button","btn solid", exist ? "更新" : "加入");
+      var no = el("button","btn","不用");
+      yes.type = "button"; no.type = "button";
+      yes.id = "shareYes";
+      yes.style.flex = "1"; no.style.flex = "1"; no.style.background = "#fff";
+      row.appendChild(yes); row.appendChild(no);
+      bar.appendChild(row);
+      document.body.appendChild(bar);
+      no.addEventListener("click", function(){ clearHash(); document.body.removeChild(bar); }, false);
+      yes.addEventListener("click", function(){
+        var i;
+        if(exist){ for(i=0;i<trips.length;i++){ if(trips[i].id === t.id){ trips[i] = t; } } }
+        else { trips.push(t); }
+        saveTrips();
+        Store.del(kWx(t.id));
+        clearHash();
+        document.body.removeChild(bar);
+        switchTrip(t.id);
+      }, false);
+    })["catch"](function(){ clearHash(); });
   }
   function switchTrip(id){
     var t = findTrip(id);
@@ -1974,6 +2187,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   function initTrips(){
     $("tripSel").addEventListener("change", function(){ switchTrip($("tripSel").value); }, false);
     $("eSave").addEventListener("click", applyTripEdit, false);
+    $("eShare").addEventListener("click", shareTrip, false);
 
     $("tripList").addEventListener("click", function(ev){
       var t = ev.target;
@@ -2006,7 +2220,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         if(!items.length){ $("tPick").textContent = "找不到這個地點，換個寫法試試（例：Naha、Kyoto）。"; return; }
         $("tPick").textContent = "點一下選擇目的地：";
         fillGeoList(list, items, function(r0){
-          geoPick = { name: r0.name, lat: r0.lat, lon: r0.lon };
+          geoPick = { name: r0.name, lat: r0.lat, lon: r0.lon, cc: r0.cc };
           $("tPick").textContent = "已選：" + r0.name + "（" + r0.lat.toFixed(2) + ", " + r0.lon.toFixed(2) + "）";
         });
       });
@@ -2022,9 +2236,9 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       var wx = [];
       if(!geoPick){
         var pre = presetFor($("tCity").value + " " + name);
-        if(pre){ geoPick = { name: pre.name, lat: pre.lat, lon: pre.lon }; }
+        if(pre){ geoPick = { name: pre.name, lat: pre.lat, lon: pre.lon, cc: pre.cc }; }
       }
-      if(geoPick){ wx.push({ name: geoPick.name, lat: geoPick.lat, lon: geoPick.lon }); }
+      if(geoPick){ wx.push({ name: geoPick.name, lat: geoPick.lat, lon: geoPick.lon, cc: geoPick.cc || "" }); }
       wx.push({ name: TPE_SPOT.name, lat: TPE_SPOT.lat, lon: TPE_SPOT.lon });
       var t = {
         id: uid("t"), name: name, dest: geoPick ? geoPick.name : "", start: start, end: end,
@@ -2069,7 +2283,12 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         try {
           var j = JSON.parse(reader.result);
           if(!j || !j.trips || !j.trips.length){ throw new Error("bad"); }
-          trips = j.trips;
+          var added = 0, updated = 0, m, n2;
+          for(m=0;m<j.trips.length;m++){
+            var hit = -1;
+            for(n2=0;n2<trips.length;n2++){ if(trips[n2].id === j.trips[m].id){ hit = n2; } }
+            if(hit >= 0){ trips[hit] = j.trips[m]; updated++; } else { trips.push(j.trips[m]); added++; }
+          }
           saveTrips();
           var id;
           for(id in j.data){
@@ -2082,12 +2301,10 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
           }
           if(j.rate){ Store.set(K.rate, j.rate); }
           if(j.rateUsd){ Store.set(K.rateUsd, j.rateUsd); }
-          cur = trips[0];
+          cur = findTrip(cur.id) || trips[0];
           Store.set(K.cur, cur.id);
-          $("rate").value = Store.get(K.rate) || "0.21";
-          $("rateUsd").value = Store.get(K.rateUsd) || "150";
           renderAll();
-          flash($("ioSaved"), "已匯入");
+          flash($("ioSaved"), "已匯入：新增 " + added + " 趟、更新 " + updated + " 趟");
         } catch(e){ flash($("ioSaved"), "檔案格式不符"); }
         $("impJson").value = "";
       };
@@ -2128,6 +2345,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     fillTripEdit();
     $("notes").value = Store.get(kNotes(cur.id)) || "";
     renderWxSpots();
+    renderLocale();
     loadWeather(false);
   }
 
@@ -2172,8 +2390,10 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   initTrips();
   $("wxRefresh").addEventListener("click", function(){ loadWeather(true); }, false);
   initWxSpots();
+  window.addEventListener("hashchange", checkSharedTrip, false);
   bindKey($("notes"), function(){ return kNotes(cur.id); }, $("notesSaved"));
   renderAll();
+  checkSharedTrip();
 })();
 </script>
 
