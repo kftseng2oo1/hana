@@ -82,6 +82,7 @@ main{padding-top:22px}
 .x{appearance:none;border:0;background:none;color:#B4C4BF;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;flex:0 0 auto}
 .x:focus-visible{outline:2px solid var(--coral);border-radius:4px}
 .day-foot{padding:4px 18px 14px}
+.edbtn{border:1px solid var(--line);background:#FBFDFC;color:var(--sea);border-radius:16px;padding:5px 12px;font-size:12.5px;font-family:inherit;cursor:pointer;margin-left:auto;margin-right:6px}
 .editbox{border-top:1px dashed var(--line);margin:0 -18px;padding:14px 18px 0}
 .editbox[hidden]{display:none}
 
@@ -1127,6 +1128,10 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         c2.appendChild(el("div","v", f.note));
         perf.appendChild(c2);
       }
+      var eb = el("button","edbtn","編輯");
+      eb.type = "button";
+      eb.setAttribute("data-editflight", f.id);
+      perf.appendChild(eb);
       var x = el("button","x","×");
       x.type = "button";
       x.setAttribute("data-delflight", f.id);
@@ -1142,29 +1147,56 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     $("hNote").value = (cur.hotel && cur.hotel.note) || "";
   }
   function initFlights(){
+    var FIDS = ["fAir","fNo","fDir","fDate","fFrom","fFromN","fDep","fTo","fToN","fArr","fNote"];
+    var FKEYS = ["air","no","dir","date","from","fromN","dep","to","toN","arr","note"];
+    var editingFlight = null;
+    function resetFlightForm(){
+      var i;
+      for(i=0;i<FIDS.length;i++){ if(FIDS[i] !== "fDir" && FIDS[i] !== "fDate"){ $(FIDS[i]).value = ""; } }
+      editingFlight = null;
+      $("fAdd").textContent = "加入航班";
+      $("flightForm").hidden = true;
+    }
     $("flightToggle").addEventListener("click", function(){
       var f = $("flightForm");
+      if(editingFlight){ resetFlightForm(); return; }
       f.hidden = !f.hidden;
       if(!f.hidden && cur.start && !$("fDate").value){ $("fDate").value = cur.start; }
     }, false);
     $("fAdd").addEventListener("click", function(){
       var no = $("fNo").value;
       if(!no){ $("fNo").focus(); return; }
-      cur.flights.push({
-        id: uid("f"), air:$("fAir").value, no:no, dir:$("fDir").value, date:$("fDate").value,
+      var rec = {
+        id: editingFlight || uid("f"), air:$("fAir").value, no:no, dir:$("fDir").value, date:$("fDate").value,
         from:$("fFrom").value.toUpperCase(), fromN:$("fFromN").value, dep:$("fDep").value,
         to:$("fTo").value.toUpperCase(), toN:$("fToN").value, arr:$("fArr").value, note:$("fNote").value
-      });
+      }, i, done = false;
+      if(editingFlight){
+        for(i=0;i<cur.flights.length;i++){ if(cur.flights[i].id === editingFlight){ cur.flights[i] = rec; done = true; } }
+      }
+      if(!done){ cur.flights.push(rec); }
+      cur.flights.sort(function(a,b){ return ((a.date||"")+(a.dep||"")) < ((b.date||"")+(b.dep||"")) ? -1 : 1; });
       saveTrips();
-      var ids = ["fAir","fNo","fFrom","fFromN","fTo","fToN","fDep","fArr","fNote"], i;
-      for(i=0;i<ids.length;i++){ $(ids[i]).value = ""; }
-      $("flightForm").hidden = true;
+      resetFlightForm();
       renderFlights();
       renderHeader();
+      renderLocale();
     }, false);
     $("flights").addEventListener("click", function(ev){
       var t = ev.target;
       if(!t || !t.getAttribute){ return; }
+      var eid = t.getAttribute("data-editflight");
+      if(eid){
+        var f0 = null, k;
+        for(k=0;k<cur.flights.length;k++){ if(cur.flights[k].id === eid){ f0 = cur.flights[k]; } }
+        if(!f0){ return; }
+        for(k=0;k<FIDS.length;k++){ $(FIDS[k]).value = f0[FKEYS[k]] || (FIDS[k] === "fDir" ? "out" : ""); }
+        editingFlight = eid;
+        $("fAdd").textContent = "儲存修改";
+        $("flightForm").hidden = false;
+        $("flightForm").scrollIntoView({ behavior:"smooth", block:"start" });
+        return;
+      }
       var id = t.getAttribute("data-delflight");
       if(!id){ return; }
       armed(t, "確定?", function(){
@@ -1219,6 +1251,10 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       head.appendChild(el("h3", null, r.title));
       var right = el("div");
       right.appendChild(el("span","est", r.est || ""));
+      var reb = el("button","edbtn","編輯");
+      reb.type = "button";
+      reb.setAttribute("data-editroute", r.id);
+      right.appendChild(reb);
       var x = el("button","x","×");
       x.type = "button";
       x.setAttribute("data-delroute", r.id);
@@ -1262,34 +1298,62 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       var line = lines[i].replace(/^\s+|\s+$/g, "");
       if(!line){ continue; }
       var p = line.split(/[|｜]/);
-      out.push({ a: (p[0]||"").replace(/^\s+|\s+$/g,""), b: (p[1]||sepDefault||"").replace(/^\s+|\s+$/g,"") });
+      out.push({ a: (p[0]||"").replace(/^\s+|\s+$/g,""), b: (p[1]||sepDefault||"").replace(/^\s+|\s+$/g,""),
+        c: p.slice(2).join("｜").replace(/^\s+|\s+$/g,"") });
     }
     return out;
   }
   function initRoutes(){
+    var editingRoute = null;
+    function resetRouteForm(){
+      $("rTitle").value = ""; $("rEst").value = ""; $("rOpts").value = ""; $("rLinks").value = "";
+      editingRoute = null;
+      $("rAdd").textContent = $("rAdd").getAttribute("data-label") || $("rAdd").textContent;
+      $("routeForm").hidden = true;
+    }
+    $("rAdd").setAttribute("data-label", $("rAdd").textContent);
     $("routeToggle").addEventListener("click", function(){
       var f = $("routeForm");
+      if(editingRoute){ resetRouteForm(); return; }
       f.hidden = !f.hidden;
     }, false);
     $("rAdd").addEventListener("click", function(){
       var title = $("rTitle").value;
       if(!title){ $("rTitle").focus(); return; }
       var opts = [], links = [], parsed = parseLines($("rOpts").value), i;
-      for(i=0;i<parsed.length;i++){ opts.push({ way: parsed[i].a, b: parsed[i].b, s:"" }); }
+      for(i=0;i<parsed.length;i++){ opts.push({ way: parsed[i].a, b: parsed[i].b, s: parsed[i].c || "" }); }
       var lp = parseLines($("rLinks").value);
       for(i=0;i<lp.length;i++){
         if(lp[i].b && lp[i].b.indexOf("http") === 0){ links.push({ t: lp[i].a || lp[i].b, u: lp[i].b }); }
         else if(lp[i].a && lp[i].a.indexOf("http") === 0){ links.push({ t: lp[i].a, u: lp[i].a }); }
       }
-      cur.routes.push({ id: uid("r"), title: title, est: $("rEst").value, opts: opts, links: links });
+      var rec = { id: editingRoute || uid("r"), title: title, est: $("rEst").value, opts: opts, links: links }, done = false;
+      if(editingRoute){
+        for(i=0;i<cur.routes.length;i++){ if(cur.routes[i].id === editingRoute){ cur.routes[i] = rec; done = true; } }
+      }
+      if(!done){ cur.routes.push(rec); }
       saveTrips();
-      $("rTitle").value = ""; $("rEst").value = ""; $("rOpts").value = ""; $("rLinks").value = "";
-      $("routeForm").hidden = true;
+      resetRouteForm();
       renderRoutes();
     }, false);
     $("routes").addEventListener("click", function(ev){
       var t = ev.target;
       if(!t || !t.getAttribute){ return; }
+      var rid = t.getAttribute("data-editroute");
+      if(rid){
+        var r0 = null, k, ol = [], ll = [];
+        for(k=0;k<cur.routes.length;k++){ if(cur.routes[k].id === rid){ r0 = cur.routes[k]; } }
+        if(!r0){ return; }
+        for(k=0;k<(r0.opts||[]).length;k++){ ol.push(r0.opts[k].way + "｜" + r0.opts[k].b + (r0.opts[k].s ? "｜" + r0.opts[k].s : "")); }
+        for(k=0;k<(r0.links||[]).length;k++){ ll.push(r0.links[k].t + "｜" + r0.links[k].u); }
+        $("rTitle").value = r0.title || ""; $("rEst").value = r0.est || "";
+        $("rOpts").value = ol.join("\n"); $("rLinks").value = ll.join("\n");
+        editingRoute = rid;
+        $("rAdd").textContent = "儲存修改";
+        $("routeForm").hidden = false;
+        $("routeForm").scrollIntoView({ behavior:"smooth", block:"start" });
+        return;
+      }
       var id = t.getAttribute("data-delroute");
       if(!id){ return; }
       armed(t, "確定?", function(){
