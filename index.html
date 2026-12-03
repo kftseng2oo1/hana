@@ -210,6 +210,13 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .doc .meta button{appearance:none;border:0;background:none;color:#B4C4BF;font-size:18px;cursor:pointer;padding:0}
 .doc .meta select{flex:1;min-width:0;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--ink);padding:2px 0;font-family:inherit;-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
 .doc .meta .docai{font-size:12px;color:var(--sea);border:1px solid var(--line);border-radius:14px;padding:3px 9px;white-space:nowrap}
+.entry{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#FBFDFC}
+.entry b{display:block;font-size:15px;margin-bottom:3px}
+.entry .when{display:inline-block;font-size:12px;color:#fff;background:var(--sea);border-radius:10px;padding:2px 8px;margin:4px 0 2px}
+.entry .when.warn{background:#D9542B}
+.entry .when.opt{background:#8AA19A}
+.entry p{margin:4px 0 0;font-size:13.5px;color:var(--ink-soft);line-height:1.55}
+.entry a.btn{display:block;text-align:center;margin-top:10px;text-decoration:none}
 .ai-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:#FBFDFC;font-size:13.5px}
 .ai-item b{display:block;font-size:14.5px;margin-bottom:2px}
 .ai-item .btn{margin-top:8px}
@@ -454,6 +461,15 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
 
   <!-- 證件 -->
   <section class="panel" id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" hidden>
+    <div class="sec-head"><h2>入境手續</h2><span>ENTRY</span></div>
+    <div class="card card-pad" style="margin-bottom:18px">
+      <div id="entryList"></div>
+      <p class="note" id="entryNote" style="margin-top:10px">以下都是政府官方網站，填寫免費（ESTA、eTA、ETA 等電子旅行許可需付官方規費）。看到要收「代辦費」的網站多半不是官方網站。規定可能變動，出發前請再到外交部領事事務局確認。</p>
+      <div class="links" style="border-top:0;padding-top:4px;margin-top:4px">
+        <a href="https://www.boca.gov.tw/cp-37-220-9f130-1.html" target="_blank" rel="noopener noreferrer">領事局 國人免簽／簽證一覽</a>
+        <a href="https://www.boca.gov.tw/sp-abre-main-1.html" target="_blank" rel="noopener noreferrer">出國登錄（旅外急難通知）</a>
+      </div>
+    </div>
     <div class="sec-head"><h2>證件與文件</h2><span>DOCUMENTS</span></div>
     <div class="warnbox">
       <b>只存在這台裝置</b>
@@ -1552,7 +1568,85 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     if(cc === "GB"){ return "GBP"; }
     return cc ? "USD" : "JPY";
   }
+  /* 入境手續：w = 出發前幾天可開始填（0 表示隨時、越早越好）；opt = 非必要 */
+  var ENTRY = {
+    JP:[{ t:"Visit Japan Web（入境審查＋海關申報）", u:"https://www.vjw.digital.go.jp/", w:0, lab:"建議出發前填好",
+          d:"非強制但強烈建議：先填好，到機場出示同一個 QR Code 就能辦入境與海關。同行家人可登錄在同一帳號下。也可不填，改填紙本入境卡。" }],
+    KR:[{ t:"韓國 e-Arrival Card 電子入境卡", u:"https://www.e-arrivalcard.go.kr/", w:3,
+          d:"2026 年起持免簽入境（未持 K-ETA）都要填，抵達前 3 天內可填，免費。台灣旅客免申請 K-ETA 已延長到 2027/12/31。" },
+        { t:"K-ETA 電子旅行許可（選填）", u:"https://www.k-eta.go.kr/", w:0, opt:true,
+          d:"台灣目前免申請。自願付費申請者，效期內不必再填 e-Arrival Card。" }],
+    TH:[{ t:"泰國 TDAC 數位入境卡", u:"https://tdac.immigration.go.th/", w:3,
+          d:"所有外國旅客都要填，抵達前 3 天內可填，免費。送出後會收到 Email，入境時出示即可。" }],
+    SG:[{ t:"新加坡 SG Arrival Card", u:"https://eservices.ica.gov.sg/sgarrivalcard/", w:3,
+          d:"抵達前 3 天內填寫，免費，含電子健康申報。" }],
+    MY:[{ t:"馬來西亞 MDAC 數位入境卡", u:"https://imigresen-online.imi.gov.my/mdac/main", w:3,
+          d:"抵達前 3 天內填寫，免費。" }],
+    VN:[{ t:"越南電子簽證 e-Visa（必辦）", u:"https://evisa.gov.vn/", w:0, warn:true,
+          d:"台灣護照入境越南需要簽證。單次約 25 美元，審核 3–7 個工作天，建議出發前 2–3 週申請；姓名順序要和護照一致。直飛富國島可免簽 30 天。" }],
+    HK:[{ t:"台灣居民預辦入境登記（電子港簽）", u:"https://www.gov.hk/par", w:0,
+          d:"台灣出生者可免費線上登記，立即知道結果，須用 A4 白紙印出通知書，入出境都要出示。效期 2 個月、可入境 2 次。持台胞證者可直接入境，不必登記。" }],
+    PH:[{ t:"菲律賓 eTravel", u:"https://etravel.gov.ph/", w:3,
+          d:"抵達前 3 天內填寫，免費。台灣旅客免簽 14 天（至 2027/6/30）。" }],
+    ID:[{ t:"印尼 All Indonesia 入境申報", u:"https://allindonesia.imigrasi.go.id/", w:3,
+          d:"抵達前 3 天內填寫，整合入境、海關與健康申報。" },
+        { t:"印尼電子落地簽 e-VOA（必辦）", u:"https://evisa.imigrasi.go.id/", w:0, warn:true,
+          d:"台灣護照需落地簽，可事先線上申請電子落地簽，30 天，需付費。" }],
+    US:[{ t:"美國 ESTA 電子旅行授權（必辦）", u:"https://esta.cbp.dhs.gov/", w:0, warn:true,
+          d:"免簽入境美國前必須申請，需付費，建議至少出發前 72 小時完成；效期 2 年。只用 .gov 官網。" }],
+    CA:[{ t:"加拿大 eTA 電子旅行證（必辦）", u:"https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html", w:0, warn:true,
+          d:"搭機入境加拿大前必須申請，需付費，效期最長 5 年。" }],
+    GB:[{ t:"英國 ETA 電子旅行許可（必辦）", u:"https://www.gov.uk/guidance/apply-for-an-electronic-travel-authorisation-eta", w:0, warn:true,
+          d:"台灣旅客赴英需事先申請，需付費，建議出發前至少 3 個工作天申請；可用官方 UK ETA App。" }],
+    AU:[{ t:"澳洲 ETA 電子旅行許可（必辦）", u:"https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601", w:0, warn:true,
+          d:"用官方 AustralianETA App 申請，需付費。" }],
+    NZ:[{ t:"紐西蘭 NZeTA（必辦）", u:"https://www.immigration.govt.nz/new-zealand-visas/visas/visa/nzeta", w:0, warn:true,
+          d:"免簽入境前需線上付費申請，建議提早 72 小時。" }],
+    EU:[{ t:"歐洲 ETIAS（尚未上路）", u:"https://travel-europe.europa.eu/etias_en", w:0, opt:true,
+          d:"申根區的電子旅行許可目前尚未開始受理，上路前數個月會公告。現在不用申請，也別在非官方網站付費。" }]
+  };
+  function entryFor(cc){
+    if(ENTRY[cc]){ return ENTRY[cc]; }
+    if(cc && (EURO + " CZ DK HU IS LI NO PL SE CH").indexOf(cc) >= 0){ return ENTRY.EU; }
+    return null;
+  }
+  function addDays(ymd, n){
+    var p = ymd.split("-"), d = new Date(+p[0], +p[1]-1, +p[2] + n);
+    return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+  }
+  function renderEntry(){
+    var host = $("entryList"), cc = tripCountry(cur), list = entryFor(cc), i;
+    host.innerHTML = "";
+    if(!list){
+      var prof = COUNTRY[cc];
+      host.appendChild(el("p","note", cc === "MO" ? "澳門：台灣旅客可免簽入境 30 天，不需線上申報。" :
+        cc === "CN" ? "中國大陸：持台胞證入境，沒有線上入境卡。" :
+        (prof || cc ? "這個目的地目前沒有需要事先上網填寫的入境表格，或請到下方領事局網站確認。" : "先在「天氣」頁設定旅遊地點，這裡就會顯示該國的入境手續。")));
+      return;
+    }
+    var today = todayStr();
+    for(i=0;i<list.length;i++){
+      var it = list[i], box = el("div","entry");
+      box.appendChild(el("b", null, it.t));
+      var when = "", cls = "when";
+      if(it.lab){ when = it.lab; }
+      else if(it.opt){ when = "選填"; cls += " opt"; }
+      else if(it.w && cur.start){
+        var open = addDays(cur.start, -it.w);
+        if(today < open){ when = open.slice(5).replace("-","/") + " 起可填寫"; }
+        else if(today <= cur.start){ when = "現在可以填寫"; cls += " warn"; }
+        else { when = "旅程已開始"; }
+      } else if(it.warn){ when = "出發前必辦，越早越好"; cls += " warn"; }
+      if(when){ box.appendChild(el("span", cls, when)); }
+      box.appendChild(el("p", null, it.d));
+      var a = el("a","btn solid","前往官方網站填寫");
+      a.href = it.u; a.target = "_blank"; a.rel = "noopener noreferrer";
+      box.appendChild(a);
+      host.appendChild(box);
+    }
+  }
   function renderLocale(){
+    renderEntry();
     var cc = tripCountry(cur), prof = COUNTRY[cc];
     $("sosLocal").textContent = prof ? (prof.n + "：" + prof.sos)
       : "當地緊急電話：出發前先查好（歐盟多數國家為 112）";
