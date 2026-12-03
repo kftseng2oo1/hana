@@ -1,6 +1,6 @@
 /* 旅遊備忘錄 — service worker
    改版時把 VERSION 加一，舊快取會自動清掉 */
-var VERSION = "oki-memo-v8";
+var VERSION = "oki-memo-v9";
 var SHELL = [
   "./",
   "./index.html",
