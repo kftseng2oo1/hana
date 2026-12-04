@@ -1571,7 +1571,9 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   /* 入境手續：w = 出發前幾天可開始填（0 表示隨時、越早越好）；opt = 非必要 */
   var ENTRY = {
     JP:[{ t:"Visit Japan Web（入境審查＋海關申報）", u:"https://www.vjw.digital.go.jp/", w:0, lab:"建議出發前填好",
-          d:"非強制但強烈建議：先填好，到機場出示同一個 QR Code 就能辦入境與海關。同行家人可登錄在同一帳號下。也可不填，改填紙本入境卡。" }],
+          d:"非強制但強烈建議：先填好，到機場出示同一個 QR Code 就能辦入境與海關。同行家人可登錄在同一帳號下。也可不填，改填紙本入境卡。" },
+        { t:"日本旅遊保險 TOKIO OMOTENASHI POLICY（東京海上日動）", u:"https://tokiomarinenichido.jp/zh-hant/china2/", aft:5,
+          d:"日本政府觀光局推薦的訪日旅客專用醫療保險，可補強台灣旅平險：就醫可由保險公司直接付給醫院、免先墊付高額醫療費，並有中文電話翻譯。須在入境日本後 5 天內（含入境當天）線上投保，信用卡付款、即時生效。投保前已有的疾病與牙科不理賠。" }],
     KR:[{ t:"韓國 e-Arrival Card 電子入境卡", u:"https://www.e-arrivalcard.go.kr/", w:3,
           d:"2026 年起持免簽入境（未持 K-ETA）都要填，抵達前 3 天內可填，免費。台灣旅客免申請 K-ETA 已延長到 2027/12/31。" },
         { t:"K-ETA 電子旅行許可（選填）", u:"https://www.k-eta.go.kr/", w:0, opt:true,
@@ -1629,7 +1631,13 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       var it = list[i], box = el("div","entry");
       box.appendChild(el("b", null, it.t));
       var when = "", cls = "when";
-      if(it.lab){ when = it.lab; }
+      if(it.aft && cur.start){
+        var last = addDays(cur.start, it.aft - 1);
+        if(today < cur.start){ when = "入境當天起可投保，" + last.slice(5).replace("-","/") + " 截止"; }
+        else if(today <= last){ when = "現在可以投保，" + last.slice(5).replace("-","/") + " 截止"; cls += " warn"; }
+        else { when = "已過投保期限"; cls += " opt"; }
+      }
+      else if(it.lab){ when = it.lab; }
       else if(it.opt){ when = "選填"; cls += " opt"; }
       else if(it.w && cur.start){
         var open = addDays(cur.start, -it.w);
@@ -1639,7 +1647,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       } else if(it.warn){ when = "出發前必辦，越早越好"; cls += " warn"; }
       if(when){ box.appendChild(el("span", cls, when)); }
       box.appendChild(el("p", null, it.d));
-      var a = el("a","btn solid","前往官方網站填寫");
+      var a = el("a","btn solid", it.aft ? "前往官方網站投保" : "前往官方網站填寫");
       a.href = it.u; a.target = "_blank"; a.rel = "noopener noreferrer";
       box.appendChild(a);
       host.appendChild(box);
