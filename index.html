@@ -220,6 +220,32 @@ textarea{min-height:110px;resize:vertical;line-height:1.6}
 .ai-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:#FBFDFC;font-size:13.5px}
 .ai-item b{display:block;font-size:14.5px;margin-bottom:2px}
 .ai-item .btn{margin-top:8px}
+.ai-fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:55;appearance:none;border:0;border-radius:26px;
+  padding:12px 18px;background:var(--coral);color:#fff;font-size:15px;font-weight:600;font-family:var(--sans);cursor:pointer;box-shadow:0 8px 22px rgba(224,78,42,.35)}
+.ai-fab:active{transform:scale(.97)}
+.aisheet{position:fixed;inset:0;z-index:70;background:rgba(10,26,24,.45);display:flex;align-items:flex-end;justify-content:center}
+.aisheet[hidden]{display:none}
+.aisheet .aibox{background:var(--paper);width:100%;max-width:720px;max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  border-radius:20px 20px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.aibox .aihead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.aibox .aihead h3{font-family:var(--serif);font-size:19px;margin:0;font-weight:600}
+.aibox .aihead button{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:6px 14px;font-size:14px;color:var(--ink-soft);font-family:var(--sans)}
+.aibox textarea{width:100%;min-height:76px;margin-top:10px}
+.ai-thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ai-th{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.ai-th img{width:100%;height:100%;object-fit:cover;display:block}
+.ai-th button{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:11px;border:0;background:rgba(18,49,44,.75);color:#fff;font-size:14px;line-height:22px;padding:0}
+.ai-sec{margin:16px 0 0;font-weight:600;font-size:15px}
+.ai-sec small{font-weight:400;color:var(--ink-soft);font-size:12px;margin-left:8px}
+.ai-row{display:flex;gap:8px}
+.ai-row .ai-f{flex:1;min-width:0}
+.ai-f{display:block;margin-top:6px}
+.ai-f span{display:block;font-size:12px;color:var(--ink-soft)}
+.ai-f input,.ai-f select,.ai-ta{width:100%;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;font-family:var(--sans);color:var(--ink)}
+.ai-doc{display:flex;gap:10px;align-items:flex-start}
+.ai-doc img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:0 0 auto}
+.ai-doc>div{flex:1;min-width:0}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .viewer{position:fixed;inset:0;background:#0A1A18;z-index:80;display:flex;flex-direction:column;
   padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));touch-action:none;overscroll-behavior:contain}
 .viewer[hidden]{display:none}
@@ -311,12 +337,9 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   <!-- 航班住宿 -->
   <section class="panel" id="panel-book" role="tabpanel" aria-labelledby="tab-book" hidden>
     <div class="card card-pad" style="margin-bottom:16px">
-      <h3 style="font-family:var(--serif);font-size:17px;margin:0 0 6px;font-weight:600">拍照自動帶入</h3>
-      <p class="note" style="margin-top:0">上傳電子機票、登機證或訂房確認的截圖（可一次選多張），AI 會讀出航班與住宿，確認後再加入。</p>
-      <label class="btn solid wide" style="display:block;text-align:center;margin-top:10px">選擇截圖或照片
-        <input type="file" id="aiFile" accept="image/*" multiple hidden></label>
-      <p class="note" id="aiMsg"></p>
-      <div id="aiReview"></div>
+      <h3 style="font-family:var(--serif);font-size:17px;margin:0 0 6px;font-weight:600">AI 智慧帶入</h3>
+      <p class="note" style="margin-top:0">拍照、上傳截圖或貼上文字：機票、登機證、訂房確認、收據發票、護照、保險單…AI 會自動分類，記到航班住宿、花費、證件或隨手記。</p>
+      <button class="btn solid wide" type="button" data-aiopen style="margin-top:10px">✨ 開始 AI 帶入</button>
     </div>
     <div class="sec-head"><h2>航班</h2><span>FLIGHTS</span></div>
     <div id="flights"></div>
@@ -426,6 +449,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       </div>
       <div class="catbars" id="catbars"></div>
     </div>
+    <button class="btn wide" type="button" data-aiopen style="margin-bottom:12px">📷 拍收據／打字，AI 幫你記帳</button>
     <div class="card card-pad">
       <div class="row2">
         <div class="field"><label>金額</label><input type="number" id="expAmt" inputmode="decimal" step="0.01" placeholder="1200"></div>
@@ -485,9 +509,9 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       </div>
       <div class="field"><label>選擇照片或截圖</label>
         <input type="file" id="docFile" accept="image/*" style="font-size:14px;border:0;padding:0;background:none"></div>
-      <p class="note" id="docMsg">圖片會自動壓縮後存進本機資料庫，只屬於目前這趟旅程。機票、登機證與訂房確認可按「帶入」，自動填進航班住宿。</p>
+      <p class="note" id="docMsg">圖片會自動壓縮後存進本機資料庫，只屬於目前這趟旅程。按照片下方的「帶入」，AI 會讀出內容填進航班住宿或重要號碼。</p>
     </div>
-    <div id="docAiReview"></div>
+    <button class="btn wide" type="button" data-aiopen style="margin:12px 0">✨ AI 辨識證件，自動填入護照號碼、效期、保單</button>
     <div id="docGrid" class="docgrid"></div>
     <p class="empty" id="docEmpty">這趟旅程還沒有存文件。</p>
 
@@ -586,6 +610,21 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   <footer>旅遊備忘錄 ・ 離線可用 ・ 資料留在本機</footer>
 </main>
 
+<button class="ai-fab" type="button" data-aiopen aria-label="AI 智慧帶入">✨ AI 帶入</button>
+<div class="aisheet" id="aiSheet" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+  <div class="aibox">
+    <div class="aihead"><h3 id="aiTitle">AI 智慧帶入</h3><button type="button" id="aiClose">關閉</button></div>
+    <p class="note" style="margin:0">機票、登機證、訂房確認 → 航班住宿<br>收據、發票、刷卡簡訊、打字 → 花費<br>護照、簽證、保險單、門票 → 證件與重要號碼<br>其他有用資訊 → 隨手記</p>
+    <label class="btn wide" id="aiPick" style="display:block;text-align:center;margin-top:12px"><span id="aiPickLab">📷 拍照或選擇截圖</span>
+      <input type="file" id="aiFile" accept="image/*" multiple hidden></label>
+    <div class="ai-thumbs" id="aiThumbs"></div>
+    <textarea id="aiText" placeholder="也可以直接打字或貼上文字，例如：&#10;午餐一蘭拉麵 2 人 ¥2,360&#10;計程車到飯店 1,850 円&#10;（訂房確認信、刷卡簡訊整段貼上也可以）"></textarea>
+    <button class="btn solid wide" type="button" id="aiRun" style="margin-top:10px">開始辨識</button>
+    <p class="note" id="aiMsg"></p>
+    <div id="aiReview"></div>
+    <p class="note" style="font-size:12px;margin-top:14px">照片與文字會送到 AI 讀取內容，辨識結果只存在這台裝置。</p>
+  </div>
+</div>
 <div class="viewer" id="viewer" hidden>
   <div class="vbar">
     <span id="viewerTitle"></span>
@@ -2064,9 +2103,11 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
   }
 
   /* ============ documents ============ */
-  /* ============ AI 辨識機票／登機證／訂房確認 ============ */
+  /* ============ AI 智慧帶入：機票、訂房、收據、證件、文字 → 自動分類記錄 ============ */
   var AI_URL = "https://arcar.kftseng2oo1.workers.dev";
   var AI_PATHS = ["", "/v1/messages"], aiPathIdx = 0;
+  var DOC_TYPES = ["護照","簽證 / 入境 QR","登機證","訂房確認","保險","門票","其他"];
+  var aiImgs = [], aiFromDoc = null, aiBusy = false;
   function postAI(payload){
     var tries = 0;
     function go(){
@@ -2081,27 +2122,48 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     }
     return go();
   }
-  function aiReadTravel(dataUrls){
+  function defaultExpDate(){
+    var t = todayStr();
+    return (cur.start && t >= cur.start && t <= (cur.end || cur.start)) ? t : (cur.start || t);
+  }
+  function aiReadTravel(dataUrls, text){
     var content = [], i;
     for(i=0;i<dataUrls.length && i<6;i++){
       var u = dataUrls[i];
+      content.push({ type:"text", text:"【圖片 " + i + "】" });
       content.push({ type:"image", source:{ type:"base64", media_type: u.split(";")[0].split(":")[1], data: u.split(",")[1] } });
     }
+    var cats = [], c;
+    for(c=0;c<CATS.length;c++){ cats.push(CATS[c].n); }
     var prompt =
-      "這些是旅遊用的電子機票、登機證或訂房確認的截圖或照片。請讀出航班與住宿資料。\n" +
-      "目前這趟旅程：" + (cur.name || "") + "，日期 " + (cur.start || "?") + " 到 " + (cur.end || "?") + "。年份不明時以旅程年份為準。\n" +
-      "規則：\n" +
-      "- 同一班機（同航班編號與日期）只列一次；多位乘客時，把乘客英文姓名與座位寫在 note，例如「座位 TSENG 30C、CHANG 30H」。\n" +
-      "- dir：從台灣出發填 out，飛回台灣填 back，其他填 other。\n" +
-      "- from/to 填三碼機場代碼（大寫），fromN/toN 填中文地名加航廈，例如「台中」「那霸機場 國際線」。\n" +
-      "- dep/arr 用 24 小時制 HH:MM，date 用 YYYY-MM-DD。\n" +
-      "- 登機時間、行李額度、訂位代號寫進 note，簡短即可。\n" +
-      "- hotel：name 用飯店名稱（有中文用中文）；local 填當地語言名稱、地址、電話；note 填入住與退房日期時間、房型、早餐、訂房編號。沒有住宿資料就填 null。\n" +
-      "- 看不清楚的欄位留空字串，不要亂猜。不要輸出護照號碼。\n\n" +
+      "你是旅遊備忘錄 App 的整理助手。使用者提供了" + (dataUrls.length ? (dataUrls.length + " 張圖片（編號從 0 開始）") : "") +
+      (dataUrls.length && text ? "和" : "") + (text ? "一段文字" : "") + "，請判斷內容並分類到下列欄位。\n" +
+      "目前旅程：" + (cur.name || "") + "，日期 " + (cur.start || "?") + " 到 " + (cur.end || "?") +
+      "，當地幣別 " + LOC + "，今天 " + todayStr() + "。年份不明時以旅程年份為準。\n\n" +
+      "分類規則：\n" +
+      "1. flights 航班（電子機票、登機證、訂位確認）：同一班機（同航班編號與日期）只列一次；多位乘客時把英文姓名與座位寫在 note。" +
+      "dir：從台灣出發填 out，飛回台灣填 back，其他填 other。from/to 三碼機場代碼大寫；fromN/toN 中文地名加航廈。dep/arr 用 HH:MM，date 用 YYYY-MM-DD。登機時間、行李額度、訂位代號寫進 note。\n" +
+      "2. hotels 住宿（訂房確認）：name 飯店名稱（有中文用中文）；local 當地語言名稱、地址、電話；note 入住退房日期時間、房型、早餐、訂房編號。\n" +
+      "3. expenses 花費：收據、發票、刷卡或付款通知、車票、門票價格、文字描述的花費（例如「午餐拉麵 1200 円」）都算。" +
+      "amt 為實付總額（含稅、數字）；cur 用 ISO 幣別代碼（日圓 JPY、台幣 TWD、美元 USD…），看不出幣別時用 " + LOC + "；" +
+      "cat 只能是：" + cats.join("、") + "（旅費、機票、車資、油錢、停車算交通；餐費、飲料、超商食物算餐飲；飯店房費算住宿；景點、樂園、體驗算門票；藥妝、伴手禮、衣服算購物）；" +
+      "date 為消費日期 YYYY-MM-DD，看不出來就留空；note 用 4–12 字簡短說明，例如「一蘭拉麵 午餐」「單軌電車」。" +
+      "一張收據只列一筆總額，不要逐項拆開。機票或訂房確認上若有明確的付款總額，也可另外列一筆花費。\n" +
+      "4. docs 證件文件：護照、簽證、入境 QR（Visit Japan Web 等）、保險單、門票或票券、登機證、訂房確認等需要保存的文件圖片，每張圖片列一筆，img 填圖片編號。收據發票不用列。" +
+      "type 只能是：" + DOC_TYPES.join("、") + "。" +
+      "護照請讀出 pass（護照號碼）與 passExp（效期 YYYY/MM/DD）；保險單讀出 ins（保單號碼）；" +
+      "info 填其他值得記下的號碼或電話，例如保險公司 24 小時急難救助電話、簽證號碼與有效期限、門票日期場次，簡短即可。\n" +
+      "5. notes 隨手記：不屬於以上類別但旅途中有用的資訊，例如集合時間、接駁、Wi-Fi 密碼、想買的東西，每則一句。\n" +
+      "看不清楚的欄位留空字串，不要亂猜。沒有的類別給空陣列。\n\n" +
+      (text ? ("使用者輸入的文字：\n" + text + "\n\n") : "") +
       "只回覆 JSON：\n" +
-      '{"flights":[{"air":"","no":"","dir":"out","date":"","from":"","fromN":"","dep":"","to":"","toN":"","arr":"","note":""}],"hotel":{"name":"","local":"","note":""}}';
+      '{"flights":[{"air":"","no":"","dir":"out","date":"","from":"","fromN":"","dep":"","to":"","toN":"","arr":"","note":""}],' +
+      '"hotels":[{"name":"","local":"","note":""}],' +
+      '"expenses":[{"amt":0,"cur":"' + LOC + '","cat":"餐飲","date":"","note":"","img":-1}],' +
+      '"docs":[{"img":0,"type":"護照","pass":"","passExp":"","ins":"","info":""}],' +
+      '"notes":[""]}';
     content.push({ type:"text", text: prompt });
-    return postAI({ model:"claude-sonnet-5-5", max_tokens:2000, messages:[{ role:"user", content: content }] })
+    return postAI({ model:"claude-sonnet-5-5", max_tokens:3000, messages:[{ role:"user", content: content }] })
       .then(function(res){
         if(!res.ok){ throw new Error("伺服器回應 " + res.status); }
         return res.json();
@@ -2112,7 +2174,8 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         var m = raw.match(/\{[\s\S]*\}/);
         if(!m){ throw new Error("讀不出結果"); }
         var j = JSON.parse(m[0]);
-        j.flights = j.flights || [];
+        if(!j.hotels){ j.hotels = j.hotel ? [j.hotel] : []; }
+        j.flights = j.flights || []; j.expenses = j.expenses || []; j.docs = j.docs || []; j.notes = j.notes || [];
         return j;
       });
   }
@@ -2147,6 +2210,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
       var n = cur.hotel.note || "";
       cur.hotel.note = n && n.indexOf(h.note) < 0 ? (n + "\n" + h.note) : (n || h.note);
     }
+    return "填入";
   }
   function afterApply(){
     saveTrips();
@@ -2155,77 +2219,330 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
     renderHeader();
     renderLocale();
   }
-  function showAiReview(host, msg, j){
+  function applyExpense(x){
+    var amt = parseFloat(String(x.amt).replace(/,/g,""));
+    if(!amt || amt <= 0){ return ""; }
+    var rec = { id: uid("e"), a: amt, u: x.cur || LOC, c: x.cat || "其他", n: x.note || "", d: x.date || defaultExpDate() }, i;
+    for(i=0;i<expenses.length;i++){
+      var e = expenses[i];
+      if(e.a === rec.a && e.u === rec.u && e.d === rec.d && (e.n || "") === rec.n){ return "存在"; }
+    }
+    expenses.push(rec);
+    setJSON(kExp(cur.id), expenses);
+    renderExpenses();
+    return "記帳";
+  }
+  function setIdField(key, val, append){
+    if(!val){ return; }
+    var full = K.ids + "." + key, node = $({ pass:"idPass", exp:"idExp", ins:"idIns", misc:"idMisc" }[key]);
+    var v = val;
+    if(append){
+      var old = Store.get(full) || "";
+      if(old.indexOf(val) >= 0){ return; }
+      v = old ? (old + "\n" + val) : val;
+    }
+    Store.set(full, v);
+    if(node){ node.value = v; }
+  }
+  function applyDocNumbers(d){
+    setIdField("pass", d.pass);
+    setIdField("exp", d.passExp);
+    setIdField("ins", d.ins);
+    setIdField("misc", d.info ? ((d.type ? d.type + "：" : "") + d.info) : "", true);
+  }
+  function applyNote(t){
+    if(!t){ return ""; }
+    var old = Store.get(kNotes(cur.id)) || "";
+    if(old.indexOf(t) >= 0){ return "存在"; }
+    var v = old ? (old.replace(/\s+$/,"") + "\n" + t) : t;
+    Store.set(kNotes(cur.id), v);
+    $("notes").value = v;
+    return "記下";
+  }
+
+  function aiField(label, input){
+    var f = el("label","ai-f");
+    f.appendChild(el("span", null, label));
+    f.appendChild(input);
+    return f;
+  }
+  function aiInput(val, type){
+    var n = document.createElement("input");
+    n.type = type || "text";
+    n.value = val || "";
+    if(type === "number"){ n.inputMode = "decimal"; n.step = "0.01"; }
+    return n;
+  }
+  function aiSelect(list, val, labels){
+    var s = document.createElement("select"), i, has = false;
+    for(i=0;i<list.length;i++){
+      var o = document.createElement("option");
+      o.value = list[i]; o.textContent = labels ? labels[i] : list[i];
+      if(list[i] === val){ has = true; }
+      s.appendChild(o);
+    }
+    if(val && !has){ var o2 = document.createElement("option"); o2.value = val; o2.textContent = val; s.appendChild(o2); }
+    s.value = val || list[0];
+    return s;
+  }
+  function showAiReview(host, msg, j, imgs){
     host.innerHTML = "";
-    var items = [], i;
-    for(i=0;i<j.flights.length;i++){ if(j.flights[i] && j.flights[i].no){ items.push({ kind:"f", v: j.flights[i] }); } }
-    if(j.hotel && j.hotel.name){ items.push({ kind:"h", v: j.hotel }); }
-    if(!items.length){ msg.textContent = "沒有讀到航班或住宿資料，換一張清楚一點的截圖試試。"; return; }
-    msg.textContent = "讀到 " + items.length + " 筆，請確認後加入：";
-    function card(it){
-      var box = el("div","ai-item"), v = it.v;
-      if(it.kind === "f"){
-        var dirT = v.dir === "back" ? "回程" : (v.dir === "other" ? "其他" : "去程");
-        box.appendChild(el("b", null, "✈ " + (v.no || "") + "　" + dirT + "　" + (v.date || "日期未讀到")));
-        box.appendChild(el("div", null, (v.air || "") ));
-        box.appendChild(el("div", null, (v.from || "?") + " " + (v.fromN || "") + " " + (v.dep || "") + " → " + (v.to || "?") + " " + (v.toN || "") + " " + (v.arr || "")));
-        if(v.note){ box.appendChild(el("div","note", v.note)); }
-      } else {
-        box.appendChild(el("b", null, "🏨 " + v.name));
-        if(v.local){ box.appendChild(el("div", null, v.local)); }
-        if(v.note){ box.appendChild(el("div","note", v.note)); }
-      }
-      var b = el("button","btn wide", it.kind === "f" ? "加入這班航班" : "填入住宿");
+    var groups = [], i;
+    var fl = [], ho = [], ex = [], dc = [], nt = [];
+    for(i=0;i<j.flights.length;i++){ if(j.flights[i] && j.flights[i].no){ fl.push(j.flights[i]); } }
+    for(i=0;i<j.hotels.length;i++){ if(j.hotels[i] && j.hotels[i].name){ ho.push(j.hotels[i]); } }
+    for(i=0;i<j.expenses.length;i++){ if(j.expenses[i] && parseFloat(j.expenses[i].amt) > 0){ ex.push(j.expenses[i]); } }
+    for(i=0;i<j.docs.length;i++){
+      var d0 = j.docs[i];
+      if(!d0){ continue; }
+      var hasImg = typeof d0.img === "number" && imgs[d0.img];
+      if(hasImg || d0.pass || d0.passExp || d0.ins || d0.info){ dc.push(d0); }
+    }
+    for(i=0;i<j.notes.length;i++){ if(j.notes[i] && String(j.notes[i]).replace(/\s/g,"")){ nt.push(String(j.notes[i])); } }
+    var total = fl.length + ho.length + ex.length + dc.length + nt.length;
+    if(!total){ msg.textContent = "沒有讀到可記錄的內容，換一張清楚一點的照片，或多打幾個字試試。"; return; }
+
+    var summary = [];
+    if(fl.length){ summary.push("航班 " + fl.length); }
+    if(ho.length){ summary.push("住宿 " + ho.length); }
+    if(ex.length){ summary.push("花費 " + ex.length); }
+    if(dc.length){ summary.push("證件 " + dc.length); }
+    if(nt.length){ summary.push("隨手記 " + nt.length); }
+    msg.textContent = "讀到 " + summary.join("、") + "，可先修改再加入：";
+
+    function addBtn(box, label, fn){
+      var b = el("button","btn wide", label);
       b.type = "button";
+      b.className = "btn wide ai-go";
       b.addEventListener("click", function(){
-        var r = it.kind === "f" ? applyFlight(v) : (applyHotel(v), "填入");
-        afterApply();
+        var r = fn();
+        if(r === false){ return; }
         b.disabled = true;
-        b.textContent = "已" + r;
+        b.textContent = r === "存在" ? "已有相同紀錄，略過" : ("已" + r);
       }, false);
       box.appendChild(b);
-      return box;
     }
-    for(i=0;i<items.length;i++){ host.appendChild(card(items[i])); }
-    if(items.length > 1){
+    function section(icon, title, where){
+      var h = el("p","ai-sec", icon + " " + title);
+      h.appendChild(el("small", null, "→ " + where));
+      host.appendChild(h);
+    }
+
+    if(fl.length){
+      section("✈", "航班", "航班住宿");
+      for(i=0;i<fl.length;i++){
+        (function(v){
+          var box = el("div","ai-item");
+          var dirT = v.dir === "back" ? "回程" : (v.dir === "other" ? "其他" : "去程");
+          box.appendChild(el("b", null, (v.no || "") + "　" + dirT + "　" + (v.date || "日期未讀到")));
+          if(v.air){ box.appendChild(el("div", null, v.air)); }
+          box.appendChild(el("div", null, (v.from || "?") + " " + (v.fromN || "") + " " + (v.dep || "") + " → " + (v.to || "?") + " " + (v.toN || "") + " " + (v.arr || "")));
+          if(v.note){ box.appendChild(el("div","note", v.note)); }
+          addBtn(box, "加入這班航班", function(){ var r = applyFlight(v); afterApply(); return r; });
+          host.appendChild(box);
+        })(fl[i]);
+      }
+    }
+    if(ho.length){
+      section("🏨", "住宿", "航班住宿");
+      for(i=0;i<ho.length;i++){
+        (function(v){
+          var box = el("div","ai-item");
+          box.appendChild(el("b", null, v.name));
+          if(v.local){ box.appendChild(el("div", null, v.local)); }
+          if(v.note){ box.appendChild(el("div","note", v.note)); }
+          addBtn(box, "填入住宿", function(){ var r = applyHotel(v); afterApply(); return r; });
+          host.appendChild(box);
+        })(ho[i]);
+      }
+    }
+    if(ex.length){
+      section("💴", "花費", "花費");
+      var curList = [LOC, "TWD", "USD"], curLab = [], ci;
+      if(LOC === "TWD"){ curList = ["TWD","USD"]; } else if(LOC === "USD"){ curList = ["USD","TWD"]; }
+      for(ci=0;ci<curList.length;ci++){ curLab.push(ccyInfo(curList[ci]).n + " " + sym(curList[ci])); }
+      var catList = [];
+      for(ci=0;ci<CATS.length;ci++){ catList.push(CATS[ci].n); }
+      for(i=0;i<ex.length;i++){
+        (function(v){
+          var box = el("div","ai-item");
+          var amt = aiInput(String(v.amt), "number");
+          var ccy = aiSelect(curList, String(v.cur || LOC).toUpperCase(), null);
+          var k, opts = ccy.options;
+          for(k=0;k<opts.length;k++){ if(curList.indexOf(opts[k].value) >= 0){ opts[k].textContent = curLab[curList.indexOf(opts[k].value)]; } }
+          var cat = aiSelect(catList, catList.indexOf(v.cat) >= 0 ? v.cat : "其他");
+          var dt = aiInput(v.date || defaultExpDate(), "date");
+          var nt2 = aiInput(v.note || "");
+          var r1 = el("div","ai-row"); r1.appendChild(aiField("金額", amt)); r1.appendChild(aiField("幣別", ccy));
+          var r2 = el("div","ai-row"); r2.appendChild(aiField("類別", cat)); r2.appendChild(aiField("日期", dt));
+          box.appendChild(r1); box.appendChild(r2); box.appendChild(aiField("說明", nt2));
+          addBtn(box, "記一筆", function(){
+            var r = applyExpense({ amt: amt.value, cur: ccy.value, cat: cat.value, date: dt.value, note: nt2.value });
+            if(!r){ amt.focus(); return false; }
+            Store.set(K.lastCur, ccy.value);
+            return r;
+          });
+          host.appendChild(box);
+        })(ex[i]);
+      }
+    }
+    if(dc.length){
+      section("🪪", "證件", "證件");
+      for(i=0;i<dc.length;i++){
+        (function(v){
+          var box = el("div","ai-item");
+          var src = typeof v.img === "number" ? imgs[v.img] : null;
+          var top = el("div","ai-doc");
+          if(src){ var im = document.createElement("img"); im.src = src; im.alt = ""; top.appendChild(im); }
+          var right = el("div");
+          var tp = aiSelect(DOC_TYPES, DOC_TYPES.indexOf(v.type) >= 0 ? v.type : "其他", ["護照","簽證 / 入境 QR","機票 / 登機證","訂房確認","保險","門票","其他"]);
+          right.appendChild(aiField("類型", tp));
+          top.appendChild(right);
+          box.appendChild(top);
+          var pass = aiInput(v.pass), pexp = aiInput(v.passExp), ins = aiInput(v.ins), info = aiInput(v.info);
+          if(v.pass || v.passExp){
+            var r1 = el("div","ai-row"); r1.appendChild(aiField("護照號碼", pass)); r1.appendChild(aiField("護照效期", pexp));
+            box.appendChild(r1);
+          }
+          if(v.ins){ box.appendChild(aiField("保單號碼", ins)); }
+          if(v.info){ box.appendChild(aiField("其他資訊（記到重要號碼）", info)); }
+          var saveImg = src && !(aiFromDoc && aiFromDoc.data === src);
+          addBtn(box, saveImg ? "存到證件" : "填入重要號碼", function(){
+            var d = { type: tp.value, pass: pass.value, passExp: pexp.value, ins: ins.value, info: info.value };
+            applyDocNumbers(d);
+            if(saveImg){
+              Docs.put({ id: uid("d"), trip: cur.id, type: d.type, at: Date.now(), data: src }, function(ok){
+                if(!ok){ msg.textContent = "空間不足，證件照片沒存成功，先刪掉幾張舊的再試。"; }
+                renderDocs();
+              });
+              return "存到證件";
+            }
+            if(aiFromDoc && aiFromDoc.type !== d.type){
+              aiFromDoc.type = d.type;
+              Docs.put(aiFromDoc, function(){ renderDocs(); });
+            }
+            return "填入";
+          });
+          host.appendChild(box);
+        })(dc[i]);
+      }
+    }
+    if(nt.length){
+      section("📝", "隨手記", "備忘 › 隨手記");
+      for(i=0;i<nt.length;i++){
+        (function(v){
+          var box = el("div","ai-item");
+          var ta = document.createElement("textarea");
+          ta.value = v; ta.rows = 2; ta.className = "ai-ta";
+          box.appendChild(ta);
+          addBtn(box, "記到隨手記", function(){ return applyNote(ta.value.replace(/^\s+|\s+$/g,"")) || false; });
+          host.appendChild(box);
+        })(nt[i]);
+      }
+    }
+    if(total > 1){
       var all = el("button","btn solid wide","全部加入");
       all.type = "button";
-      all.style.marginTop = "10px";
+      all.style.marginTop = "14px";
       all.addEventListener("click", function(){
-        var bs = host.querySelectorAll(".ai-item .btn"), k;
+        var bs = host.querySelectorAll(".ai-go"), k;
         for(k=0;k<bs.length;k++){ if(!bs[k].disabled){ bs[k].click(); } }
         all.disabled = true; all.textContent = "已全部加入";
-        msg.textContent = "已加入，可在「航班住宿」頁查看與編輯。";
+        msg.textContent = "已分別記到航班住宿、花費、證件與隨手記，可到各頁查看與編輯。";
       }, false);
       host.appendChild(all);
     }
   }
-  function runAiRead(dataUrls, msg, host){
+
+  function renderAiThumbs(){
+    var host = $("aiThumbs"), i;
+    host.innerHTML = "";
+    for(i=0;i<aiImgs.length;i++){
+      var w = el("div","ai-th");
+      var im = document.createElement("img");
+      im.src = aiImgs[i]; im.alt = "圖片 " + (i+1);
+      w.appendChild(im);
+      if(!aiFromDoc){
+        var x = el("button", null, "×");
+        x.type = "button";
+        x.setAttribute("data-aidel", String(i));
+        x.setAttribute("aria-label","移除這張");
+        w.appendChild(x);
+      }
+      host.appendChild(w);
+    }
+    $("aiPickLab").textContent = aiImgs.length ? "＋ 再加照片（最多 6 張）" : "📷 拍照或選擇截圖";
+  }
+  function openAiSheet(preset){
+    aiFromDoc = preset || null;
+    aiImgs = preset ? [preset.data] : [];
+    $("aiText").value = "";
+    $("aiMsg").textContent = "";
+    $("aiReview").innerHTML = "";
+    $("aiPick").style.display = preset ? "none" : "block";
+    renderAiThumbs();
+    $("aiSheet").hidden = false;
+    document.body.className += " noscroll";
+    if(preset){ runAiRead(); }
+  }
+  function closeAiSheet(){
+    $("aiSheet").hidden = true;
+    document.body.className = document.body.className.replace(/\s*noscroll/g, "");
+    aiImgs = []; aiFromDoc = null;
+  }
+  function runAiRead(){
+    var msg = $("aiMsg"), host = $("aiReview"), text = $("aiText").value.replace(/^\s+|\s+$/g,"");
+    if(aiBusy){ return; }
+    if(!aiImgs.length && !text){ msg.textContent = "先拍照、選截圖，或打一段文字。"; return; }
     if(!window.fetch || !window.Promise){ msg.textContent = "這個瀏覽器不支援自動辨識。"; return; }
     if(!navigator.onLine){ msg.textContent = "目前沒有網路，連上網路後再辨識。"; return; }
     host.innerHTML = "";
-    msg.textContent = "辨識中，約 10–20 秒…";
-    aiReadTravel(dataUrls).then(function(j){ showAiReview(host, msg, j); })["catch"](function(e){
+    aiBusy = true;
+    $("aiRun").disabled = true;
+    msg.textContent = "辨識中，約 10–30 秒…";
+    var imgs = aiImgs.slice(0);
+    aiReadTravel(imgs, text).then(function(j){
+      aiBusy = false; $("aiRun").disabled = false;
+      showAiReview(host, msg, j, imgs);
+    })["catch"](function(e){
+      aiBusy = false; $("aiRun").disabled = false;
       msg.textContent = "辨識失敗：" + (e && e.message ? e.message : "請稍後再試");
     });
   }
   function initAi(){
     $("aiFile").addEventListener("change", function(){
-      var files = $("aiFile").files, list = [], left, i;
+      var files = $("aiFile").files, left, i, room = 6 - aiImgs.length;
       if(!files || !files.length){ return; }
-      left = Math.min(files.length, 6);
+      if(room <= 0){ $("aiMsg").textContent = "最多 6 張，先移除幾張再加。"; $("aiFile").value = ""; return; }
+      left = Math.min(files.length, room);
       $("aiMsg").textContent = "處理圖片中…";
       for(i=0;i<left;i++){
         (function(f){
           compress(f, function(d){
-            if(d){ list.push(d); }
+            if(d){ aiImgs.push(d); }
             if(--left === 0){
               $("aiFile").value = "";
-              if(!list.length){ $("aiMsg").textContent = "讀不到圖片，換一張試試。"; return; }
-              runAiRead(list, $("aiMsg"), $("aiReview"));
+              $("aiMsg").textContent = files.length > room ? "最多 6 張，多的先略過。" : "";
+              renderAiThumbs();
             }
           }, 2000, 0.85);
         })(files[i]);
+      }
+    }, false);
+    $("aiThumbs").addEventListener("click", function(ev){
+      var t = ev.target, k = t && t.getAttribute ? t.getAttribute("data-aidel") : null;
+      if(k === null){ return; }
+      aiImgs.splice(parseInt(k, 10), 1);
+      renderAiThumbs();
+    }, false);
+    $("aiRun").addEventListener("click", runAiRead, false);
+    $("aiClose").addEventListener("click", closeAiSheet, false);
+    $("aiSheet").addEventListener("click", function(ev){ if(ev.target === $("aiSheet")){ closeAiSheet(); } }, false);
+    document.addEventListener("click", function(ev){
+      var t = ev.target;
+      while(t && t !== document){
+        if(t.getAttribute && t.getAttribute("data-aiopen") !== null){ openAiSheet(null); return; }
+        t = t.parentNode;
       }
     }, false);
   }
@@ -2283,7 +2600,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         if(!hasT){ var op2 = document.createElement("option"); op2.value = r.type; op2.textContent = r.type; tsel.appendChild(op2); }
         tsel.value = r.type;
         meta.appendChild(tsel);
-        if(r.type === "登機證" || r.type === "訂房確認"){
+        if(r.data && r.data.indexOf("data:image") === 0){
           var ai = el("button","docai","帶入");
           ai.type = "button";
           ai.setAttribute("data-docai", r.id);
@@ -2312,7 +2629,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
           fileIn.value = "";
           var tv = $("docType").value;
           msg.textContent = !ok ? "空間不足，先刪掉幾張舊的再存。" :
-            ((tv === "登機證" || tv === "訂房確認") ? "已存到本機。按照片下方的「帶入」，可自動填進航班住宿。" : "已存到本機。");
+            "已存到本機。按照片下方的「帶入」，可讓 AI 讀出內容自動填入。";
           renderDocs();
         });
       });
@@ -2340,7 +2657,7 @@ footer{color:var(--ink-soft);font-size:12px;text-align:center;padding:26px 0 6px
         Docs.list(function(rows){
           var i;
           for(i=0;i<rows.length;i++){
-            if(rows[i].id === aiId){ runAiRead([rows[i].data], $("docMsg"), $("docAiReview")); break; }
+            if(rows[i].id === aiId){ openAiSheet(rows[i]); break; }
           }
         });
         return;
